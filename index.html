@@ -30,7 +30,7 @@ label{display:block;margin:.9em 0 .3em;color:var(--mut);font-size:.9rem}
 .row{display:flex;gap:10px;align-items:end}.row>*:first-child{flex:1}
 #setupError,#toast{color:var(--red)}
 #osInfo,#installHint{color:var(--mut);font-size:.95rem}
-#main{display:flex;flex-direction:column;height:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#main{overflow:hidden;display:flex;flex-direction:column;height:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .bar{position:relative;z-index:3;display:flex;flex-wrap:nowrap;gap:6px;align-items:center;padding:18px 12px 8px;color:var(--mut);font-size:.9rem;white-space:nowrap}
 body.control .bar{padding-top:max(24px,calc(env(safe-area-inset-top) + 10px))}
 body:not(.control) .bar{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:2px}
@@ -66,6 +66,13 @@ ul#deviceList{padding-left:1.2em;margin:.3em 0}
 @keyframes spin{to{transform:rotate(360deg)}}
 button.busy::before{content:'';display:inline-block;width:1em;height:1em;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;margin-right:.5em;vertical-align:-.15em}
 .statusline.l{justify-content:flex-start;padding:0;min-height:0;margin:.5em 0}
+.steps{display:flex;gap:8px;align-items:center;margin:0 0 .5em}
+.steps b{color:var(--mut);font-weight:600;font-size:.9rem;white-space:nowrap}
+.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--acc)}
+.pstep h2{display:flex;align-items:center;gap:.4em;font-size:1.45rem;margin:.1em 0 .2em}.pstep .big{font-size:2rem;line-height:1}
+.pstep .instr{font-size:1.05rem;margin:.2em 0 .6em}
+.pstep>button{display:block;width:100%;margin-top:8px}
+button.linkbtn{background:none;border-color:transparent;color:var(--acc);text-decoration:underline;text-underline-offset:3px}
 .btns.stick{position:sticky;bottom:0;z-index:2;background:var(--card);padding:10px 0 2px;border-top:1px solid var(--line)}
 </style>
 </head>
@@ -119,34 +126,59 @@ button.busy::before{content:'';display:inline-block;width:1em;height:1em;border:
   <div class="btns"><button id="leaveBtn" type="button">Beenden</button><button id="closeSettings" class="primary" type="button">Schließen</button></div>
 </dialog>
 <dialog id="pairHost">
-  <h2>Anzeige koppeln</h2>
-  <p class="hint">1. Tablet: „Anzeige“ wählen → „Mit Steuerung koppeln“.<br>2. Tablet scannt diesen Code (oder Text dort einfügen).<br>3. Antwort des Tablets hier einlesen.</p>
-  <canvas id="offerQr" hidden></canvas>
-  <label for="offerText">Code der Steuerung (Text)</label>
-  <textarea id="offerText" readonly rows="3"></textarea>
-  <div class="btns"><button id="copyOffer" type="button">Text kopieren</button></div>
-  <label for="answerInput">Antwort des Tablets</label>
-  <video id="hostVideo" playsinline muted hidden></video>
-  <textarea id="answerInput" rows="3" placeholder="Antwort-Text hier einfügen oder scannen" spellcheck="false"></textarea>
-  <div class="btns"><button id="hostScanBtn" type="button">Antwort scannen (Kamera)</button><button id="applyAnswer" class="primary" type="button">Verbinden</button></div>
+  <div class="steps"><b id="hostStepNo">Schritt 1 von 2</b><i id="hostDot1" class="on"></i><i id="hostDot2"></i></div>
+  <section id="hostStep1" class="pstep">
+    <h2><span class="big">📱</span> Code zeigen</h2>
+    <p class="instr">Am Tablet <b>Anzeige</b> wählen. Das Tablet scannt diesen Code.</p>
+    <canvas id="offerQr" hidden></canvas>
+    <div id="hostText1" hidden>
+      <textarea id="offerText" readonly rows="4" aria-label="Code der Steuerung"></textarea>
+      <button id="copyOffer" type="button">Text kopieren</button>
+    </div>
+    <button id="hostNext" class="primary" type="button">Weiter</button>
+    <button id="hostToText1" class="linkbtn" type="button">Stattdessen Text-Code verwenden</button>
+    <button id="newOffer" class="linkbtn" type="button">Neuen Code erzeugen</button>
+  </section>
+  <section id="hostStep2" class="pstep" hidden>
+    <h2><span class="big">📷</span> Antwort einlesen</h2>
+    <p class="instr">Kamera auf den Code des Tablets richten. Die Verbindung startet automatisch.</p>
+    <video id="hostVideo" playsinline muted hidden></video>
+    <div id="hostText2" hidden>
+      <textarea id="answerInput" rows="4" placeholder="Antwort-Text hier einfügen" spellcheck="false" aria-label="Antwort des Tablets"></textarea>
+      <button id="applyAnswer" class="primary" type="button">Verbinden</button>
+    </div>
+    <button id="hostToText2" class="linkbtn" type="button">Stattdessen Text einfügen</button>
+    <button id="hostBack" class="linkbtn" type="button">Zurück zum Code</button>
+  </section>
   <p class="hint statusline l"><span id="pairHostSpin" class="spin" role="progressbar" aria-label="Bitte warten" hidden></span><span id="pairHostStatus" role="status"></span></p>
-  <div class="btns stick"><button id="newOffer" type="button">Neuer Code</button><button id="closePairHost" class="primary" type="button">Schließen</button></div>
+  <div class="btns stick"><button id="closePairHost" type="button">Schließen</button></div>
 </dialog>
 
 <dialog id="pairDisplay">
-  <h2>Mit Steuerung koppeln</h2>
-  <p class="hint">1. Code der Steuerung (Handy → „＋ Anzeige“) einlesen.</p>
-  <video id="dispVideo" playsinline muted hidden></video>
-  <textarea id="scanInput" rows="3" placeholder="Code-Text hier einfügen oder scannen" spellcheck="false"></textarea>
-  <div class="btns"><button id="dispScanBtn" type="button">Code scannen (Kamera)</button><button id="applyOffer" class="primary" type="button">Weiter</button></div>
-  <div id="answerBox" hidden>
-    <p class="hint">2. Antwort-Code von der Steuerung einlesen lassen:</p>
+  <div class="steps"><b id="dispStepNo">Schritt 1 von 2</b><i id="dispDot1" class="on"></i><i id="dispDot2"></i></div>
+  <section id="dispStep1" class="pstep">
+    <h2><span class="big">📷</span> Code einlesen</h2>
+    <p class="instr">Am Handy <b>＋ Anzeige</b> tippen und die Kamera auf den Code richten.</p>
+    <video id="dispVideo" playsinline muted hidden></video>
+    <div id="dispText1" hidden>
+      <textarea id="scanInput" rows="4" placeholder="Code-Text vom Handy hier einfügen" spellcheck="false" aria-label="Code der Steuerung"></textarea>
+      <button id="applyOffer" class="primary" type="button">Weiter</button>
+    </div>
+    <button id="dispToText1" class="linkbtn" type="button">Stattdessen Text-Code einfügen</button>
+  </section>
+  <section id="answerBox" class="pstep" hidden>
+    <h2><span class="big">📲</span> Code zeigen</h2>
+    <p class="instr">Das Handy scannt jetzt diesen Code. Danach verbindet sich das Tablet automatisch.</p>
     <canvas id="answerQr" hidden></canvas>
-    <textarea id="answerText" readonly rows="3"></textarea>
-    <div class="btns"><button id="copyAnswer" type="button">Text kopieren</button></div>
-  </div>
+    <div id="dispText2" hidden>
+      <textarea id="answerText" readonly rows="4" aria-label="Antwort-Code"></textarea>
+      <button id="copyAnswer" type="button">Text kopieren</button>
+    </div>
+    <button id="dispToText2" class="linkbtn" type="button">Stattdessen Text-Code anzeigen</button>
+    <button id="dispBack" class="linkbtn" type="button">Zurück: Code neu einlesen</button>
+  </section>
   <p class="hint statusline l"><span id="pairDispSpin" class="spin" role="progressbar" aria-label="Bitte warten" hidden></span><span id="pairDispStatus" role="status"></span></p>
-  <div class="btns stick"><button id="closePairDisplay" class="primary" type="button">Schließen</button></div>
+  <div class="btns stick"><button id="closePairDisplay" type="button">Schließen</button></div>
 </dialog>
 <script>
 // Gemeinsame Raumlogik (Node-Server UND Cloudflare Durable Object). Keine Abhängigkeiten.
@@ -12918,7 +12950,8 @@ return module.exports;})();
         if (!r.ok) { fn({ t: 'error', code: r.code }); setTimeout(() => ch.close(), 200); return; }
         id = m.id; sendFn = fn;
         clearTimeout(pairTimer); busyOff('pairHost');
-        $('pairHostStatus').textContent = `Verbunden: ${m.name || 'Anzeige'} (${m.os || '?'}). Weitere Anzeige: „Neuer Code“.`;
+        if ($('pairHost').open) $('pairHost').close(); // verbunden: Dialog schließt von selbst, weitere Anzeige über „＋“
+        toast(`Verbunden: ${m.name || 'Anzeige'} (${m.os || '?'})`);
         return;
       }
       room.handle(id, e.data);
@@ -13138,10 +13171,13 @@ return module.exports;})();
     if ($('main').hidden) return;
     const el = $('clock'), cs = getComputedStyle(el);
     const W = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-    if (!(W > 20 && H > 20) || fitLast === `${W}x${H}`) return;
+    const portrait = innerHeight > innerWidth;
+    if (!(W > 20 && H > 20) || fitLast === `${W}x${H}${portrait}`) return;
     const m = clockMetrics(cs), size = Math.max(20, Math.min((W * 0.99) / (m.adv / 100), (H * 0.98) / (m.ink / 100)));
-    el.style.fontSize = size.toFixed(1) + 'px'; el.style.transform = `translateY(${(-m.dy * size / 100).toFixed(1)}px)`;
-    fitLast = `${W}x${H}`;
+    // Restfläche nutzen, aber nur in Maßen verzerren: Hochformat -> Ziffern höher (bis 1,5x), Querformat -> Ziffern breiter (bis 1,25x)
+    const sx = portrait ? 1 : Math.min(1.25, Math.max(1, (W * 0.99) / (size * m.adv / 100))), sy = portrait ? Math.min(1.5, Math.max(1, (H * 0.98) / (size * m.ink / 100))) : 1;
+    el.style.fontSize = size.toFixed(1) + 'px'; el.style.transform = `translateY(${(-m.dy * size / 100).toFixed(1)}px) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
+    fitLast = `${W}x${H}${portrait}`;
   }
 
   // ---- Fortschrittskreis: zeigt bei jedem Einrichtungsschritt, dass der letzte Klick etwas ausgelöst hat ----
@@ -13186,37 +13222,87 @@ return module.exports;})();
     if (SERVER_MODE) startWs(); else if (role === 'control') startHost(); else openPairDisplay();
   }
 
-  // ---- Kopplungsdialoge ----
+  // ---- Kopplungsassistent: ein Schritt je Ansicht, QR-Code als Standardweg, am Ende jedes Schritts ein Link auf die Texteingabe ----
+  const wiz = { host: { step: 1, text: { 1: false, 2: false } }, disp: { step: 1, text: { 1: false, 2: false } } };
+  let offerQrOk = false, answerQrOk = false, retryTimer = null;
+  const dots = (pre, step) => { $(pre + 'StepNo').textContent = `Schritt ${step} von 2`; $(pre + 'Dot2').classList.toggle('on', step >= 2); };
+  const retryScan = (isOpen, again) => { clearTimeout(retryTimer); retryTimer = setTimeout(() => { if (isOpen()) again(); }, 1800); }; // nach einem Fehler wieder scannen (Meldung bleibt kurz stehen)
+
+  function hostShow(step) { // Steuerung: 1 = Code zeigen, 2 = Antwort einlesen
+    wiz.host.step = step; stopScan(); clearTimeout(retryTimer);
+    $('hostStep1').hidden = step !== 1; $('hostStep2').hidden = step !== 2; dots('host', step);
+    const t = wiz.host.text[step];
+    if (step === 1) {
+      $('hostText1').hidden = !t; $('offerQr').hidden = t || !offerQrOk;
+      $('hostToText1').textContent = t ? 'Stattdessen QR-Code zeigen' : 'Stattdessen Text-Code verwenden';
+    } else {
+      $('hostText2').hidden = !t; $('hostVideo').hidden = true;
+      $('hostToText2').textContent = t ? 'Stattdessen Kamera verwenden' : 'Stattdessen Text einfügen';
+      if (!t) hostScan();
+    }
+  }
+  const hostStep2Open = () => $('pairHost').open && wiz.host.step === 2 && !wiz.host.text[2];
+  function hostScan() { // Standardweg: Kamera startet von selbst; ohne Kamera geht es automatisch mit Text weiter
+    startScan($('hostVideo'), (code) => { $('answerInput').value = code; hostUseAnswer(code, true); },
+      (msg) => { wiz.host.text[2] = true; hostShow(2); $('pairHostStatus').textContent = msg; }, 'pairHost');
+  }
   async function openPairHost() {
-    $('offerText').value = ''; $('answerInput').value = '';
-    $('offerQr').hidden = true; stopScan(); clearTimeout(pairTimer);
-    busyOn('pairHost', 'Code wird erzeugt …', 'newOffer');
+    $('offerText').value = ''; $('answerInput').value = ''; offerQrOk = false; $('pairHostStatus').textContent = '';
+    wiz.host.text = { 1: false, 2: false }; stopScan(); clearTimeout(pairTimer); clearTimeout(retryTimer);
+    busyOn('pairHost', 'Code wird erzeugt …', 'newOffer'); $('hostNext').disabled = true;
+    hostShow(1);
     if (!$('pairHost').open) $('pairHost').showModal();
     try {
       const code = await hostNewOffer();
-      $('offerText').value = code; drawQR($('offerQr'), code);
-      busyOff('pairHost'); $('pairHostStatus').textContent = 'Tablet: „Mit Steuerung koppeln“ → diesen Code scannen oder einfügen. Danach dessen Antwort hier einlesen.';
+      $('offerText').value = code; drawQR($('offerQr'), code); offerQrOk = !$('offerQr').hidden;
+      if (!offerQrOk) wiz.host.text[1] = true; // QR zu groß: Text-Code zeigen
+      hostShow(1); $('hostNext').disabled = false;
+      busyOff('pairHost'); $('pairHostStatus').textContent = offerQrOk ? '' : 'QR-Code zu groß für dieses Gerät – bitte den Text-Code verwenden.';
     } catch (e) { busyOff('pairHost'); $('pairHostStatus').textContent = 'Fehler: ' + e.message; }
   }
-  async function hostUseAnswer(text) {
-    busyOn('pairHost', 'Antwort wird verarbeitet …', 'applyAnswer');
+  async function hostUseAnswer(text, fromQr) {
+    busyOn('pairHost', fromQr ? '✓ QR-Code erkannt …' : 'Antwort wird verarbeitet …', fromQr ? null : 'applyAnswer');
     try {
       await hostApplyAnswer(text); busyOff('pairHost'); busyOn('pairHost', 'Verbinde … (kann einige Sekunden dauern)');
-      clearTimeout(pairTimer); pairTimer = setTimeout(() => { busyOff('pairHost'); $('pairHostStatus').textContent = 'Keine Verbindung zustande gekommen (20 s). „Neuer Code“ erzeugen und erneut versuchen.'; }, 20000);
-    } catch (e) { busyOff('pairHost'); $('pairHostStatus').textContent = 'Fehler: ' + e.message; }
+      clearTimeout(pairTimer); pairTimer = setTimeout(() => {
+        busyOff('pairHost'); $('pairHostStatus').textContent = 'Keine Verbindung zustande gekommen (20 s). Bitte „Zurück zum Code“ und erneut versuchen.';
+        retryScan(hostStep2Open, hostScan);
+      }, 20000);
+    } catch (e) { busyOff('pairHost'); $('pairHostStatus').textContent = 'Fehler: ' + e.message; retryScan(hostStep2Open, hostScan); }
+  }
+
+  function dispShow(step) { // Anzeige: 1 = Code der Steuerung einlesen, 2 = Antwort zeigen
+    wiz.disp.step = step; stopScan(); clearTimeout(retryTimer);
+    $('dispStep1').hidden = step !== 1; $('answerBox').hidden = step !== 2; dots('disp', step);
+    const t = wiz.disp.text[step];
+    if (step === 1) {
+      $('dispText1').hidden = !t; $('dispVideo').hidden = true;
+      $('dispToText1').textContent = t ? 'Stattdessen Kamera verwenden' : 'Stattdessen Text-Code einfügen';
+      if (!t) dispScan();
+    } else {
+      $('dispText2').hidden = !t; $('answerQr').hidden = t || !answerQrOk;
+      $('dispToText2').textContent = t ? 'Stattdessen QR-Code zeigen' : 'Stattdessen Text-Code anzeigen';
+    }
+  }
+  const dispStep1Open = () => $('pairDisplay').open && wiz.disp.step === 1 && !wiz.disp.text[1];
+  function dispScan() {
+    startScan($('dispVideo'), (code) => { $('scanInput').value = code; displayUseOffer(code, true); },
+      (msg) => { wiz.disp.text[1] = true; dispShow(1); $('pairDispStatus').textContent = msg; }, 'pairDisplay');
   }
   function openPairDisplay() {
-    $('scanInput').value = ''; $('answerText').value = ''; $('answerBox').hidden = true; $('pairDispStatus').textContent = '';
-    stopScan(); busyOff('pairDisplay');
+    $('scanInput').value = ''; $('answerText').value = ''; $('pairDispStatus').textContent = ''; answerQrOk = false;
+    wiz.disp.text = { 1: false, 2: false }; stopScan(); busyOff('pairDisplay'); clearTimeout(retryTimer);
     if (!$('pairDisplay').open) $('pairDisplay').showModal();
+    dispShow(1);
   }
-  async function displayUseOffer(text) {
-    busyOn('pairDisplay', 'Antwort wird erzeugt …', 'applyOffer');
+  async function displayUseOffer(text, fromQr) {
+    busyOn('pairDisplay', fromQr ? '✓ QR-Code erkannt …' : 'Code wird verarbeitet …', fromQr ? null : 'applyOffer');
     try {
       const code = await displayAcceptOffer(text);
-      $('answerText').value = code; drawQR($('answerQr'), code); $('answerBox').hidden = false;
-      busyOff('pairDisplay'); busyOn('pairDisplay', 'Jetzt die Steuerung diesen Antwort-Code einlesen lassen. Die Verbindung steht danach automatisch – warte auf die Steuerung …');
-    } catch (e) { busyOff('pairDisplay'); $('pairDispStatus').textContent = 'Fehler: ' + e.message; }
+      $('answerText').value = code; drawQR($('answerQr'), code); answerQrOk = !$('answerQr').hidden; wiz.disp.text[2] = !answerQrOk;
+      busyOff('pairDisplay'); dispShow(2);
+      busyOn('pairDisplay', 'Bitte warten – warte auf die Steuerung …');
+    } catch (e) { busyOff('pairDisplay'); $('pairDispStatus').textContent = 'Fehler: ' + e.message; retryScan(dispStep1Open, dispScan); }
   }
   async function copy(text, statusEl) {
     try { await navigator.clipboard.writeText(text); statusEl.textContent = 'Kopiert.'; }
@@ -13241,19 +13327,22 @@ return module.exports;})();
   $('pairBtn').onclick = openPairHost;
   $('newOffer').onclick = openPairHost;
   $('copyOffer').onclick = () => copy($('offerText').value, $('pairHostStatus'));
-  $('applyAnswer').onclick = () => hostUseAnswer($('answerInput').value);
-  $('hostScanBtn').onclick = () => startScan($('hostVideo'), (code) => { $('answerInput').value = code; hostUseAnswer(code); }, (msg) => { $('pairHostStatus').textContent = msg; }, 'pairHost', 'hostScanBtn');
+  $('applyAnswer').onclick = () => hostUseAnswer($('answerInput').value, false);
+  $('hostNext').onclick = () => hostShow(2);
+  $('hostBack').onclick = () => hostShow(1);
+  $('hostToText1').onclick = () => { wiz.host.text[1] = !wiz.host.text[1]; hostShow(1); };
+  $('hostToText2').onclick = () => { wiz.host.text[2] = !wiz.host.text[2]; hostShow(2); };
   $('closePairHost').onclick = () => $('pairHost').close();
   $('rePairBtn').onclick = openPairDisplay;
-  $('dispScanBtn').onclick = () => startScan($('dispVideo'), (code) => { $('scanInput').value = code; displayUseOffer(code); }, (msg) => { $('pairDispStatus').textContent = msg; }, 'pairDisplay', 'dispScanBtn');
-  $('applyOffer').onclick = () => displayUseOffer($('scanInput').value);
+  $('applyOffer').onclick = () => displayUseOffer($('scanInput').value, false);
   $('copyAnswer').onclick = () => copy($('answerText').value, $('pairDispStatus'));
+  $('dispToText1').onclick = () => { wiz.disp.text[1] = !wiz.disp.text[1]; dispShow(1); };
+  $('dispToText2').onclick = () => { wiz.disp.text[2] = !wiz.disp.text[2]; dispShow(2); };
+  $('dispBack').onclick = () => { busyOff('pairDisplay'); $('pairDispStatus').textContent = ''; wiz.disp.text[1] = false; dispShow(1); };
   $('closePairDisplay').onclick = () => $('pairDisplay').close();
-  // Jeder Weg aus einem Kopplungsdialog (Schließen, Esc, Zurück-Geste) beendet die Kamera und führt in die Hauptansicht (Uhr).
-  // Das Tablet öffnet den Dialog noch vom Setup-Bildschirm aus; von dort geht es mit Schließen in die Hauptansicht, in der „Neu mit Steuerung koppeln“ den Dialog wieder öffnet.
   if (typeof ResizeObserver === 'function') new ResizeObserver(() => fitClock()).observe($('clock'));
   addEventListener('resize', () => fitClock());
-  for (const id of ['pairHost', 'pairDisplay']) $(id).addEventListener('close', () => { stopScan(); clearTimeout(pairTimer); busyOff('pairHost'); busyOff('pairDisplay'); if (!$('setup').hidden) showMain(); });
+  for (const id of ['pairHost', 'pairDisplay']) $(id).addEventListener('close', () => { stopScan(); clearTimeout(pairTimer); clearTimeout(retryTimer); busyOff('pairHost'); busyOff('pairDisplay'); if (!$('setup').hidden) showMain(); });
   $('alarmSec').onchange = () => {
     const v = parseInt($('alarmSec').value, 10);
     if (!Number.isInteger(v) || v < 1 || v > 30) { toast('Alarmdauer: 1–30 Sekunden.'); $('alarmSec').value = S ? S.alarmSec : cfg.alarmSec; return; }
