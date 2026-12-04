@@ -1,0 +1,3 @@
+Inhalt dieses Ordners in ein NEUES, ÖFFENTLICHES GitHub-Repository hochladen (Hauptordner, inkl. versteckter Datei .nojekyll).
+Settings -> Pages -> Deploy from a branch -> main, / (root). Danach die Adresse in Safari öffnen -> Teilen -> Zum Home-Bildschirm.
+Details: ../README.md, Abschnitt "iPhone/iPad ... GitHub Pages".
