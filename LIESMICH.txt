@@ -1,3 +1,3 @@
-Inhalt dieses Ordners in ein NEUES, ÖFFENTLICHES GitHub-Repository hochladen (Hauptordner, inkl. versteckter Datei .nojekyll).
-Settings -> Pages -> Deploy from a branch -> main, / (root). Danach die Adresse in Safari öffnen -> Teilen -> Zum Home-Bildschirm.
-Details: ../README.md, Abschnitt "iPhone/iPad ... GitHub Pages".
+Inhalt dieses Ordners in das GitHub-Repository "Shotclock" hochladen (Hauptordner, inkl. versteckter Datei .nojekyll).
+Settings -> Pages -> Deploy from a branch -> main, / (root). Danach https://wolfganglauer.github.io/Shotclock/ in Safari öffnen -> Teilen -> Zum Home-Bildschirm.
+Details: ../README.md

@@ -1,5 +1,7 @@
-// Service Worker: App-Shell offline verfügbar (Netz zuerst, damit Updates sofort greifen; Cache als Rückfall).
-const V = 'shotclock-v2';
+// Service Worker: App-Shell offline verfügbar. Netz zuerst (immer mit Rückfrage beim Server, damit Updates nicht am HTTP-Cache hängen),
+// aber höchstens NET_MS warten, dann kommt der Cache: in einem Netz ohne Internet startet die App trotzdem sofort.
+const V = 'shotclock-v3';
+const NET_MS = 3000;
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
@@ -11,10 +13,12 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin || u.pathname === '/ws') return;
-  e.respondWith(
-    fetch(r).then((res) => {
-      if (res.ok) { const copy = res.clone(); caches.open(V).then((c) => c.put(r, copy)); }
-      return res;
-    }).catch(() => caches.match(r, { ignoreSearch: true }).then((m) => m || caches.match('index.html')))
-  );
+  const fromCache = () => caches.match(r, { ignoreSearch: true }).then((m) => m || caches.match('index.html'));
+  const net = fetch(r, { cache: 'no-cache' }).then((res) => {
+    if (res.ok) { const copy = res.clone(); caches.open(V).then((c) => c.put(r, copy)); }
+    return res;
+  });
+  const slow = new Promise((resolve) => setTimeout(() => resolve(null), NET_MS));
+  e.waitUntil(net.catch(() => {})); // auch nach dem Zeitlimit zu Ende laden und den Cache für den nächsten Start auffrischen
+  e.respondWith(Promise.race([net, slow]).then((res) => res || fromCache().then((m) => m || net)).catch(fromCache));
 });

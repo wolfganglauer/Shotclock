@@ -14,11 +14,11 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <style>
-:root{--bg:#000;--fg:#f5f5f5;--mut:#9a9a9f;--acc:#ffd60a;--red:#ff453a;--ok:#32d74b;--card:#1c1c1e;--line:#3a3a3c}
+:root{--bg:#000;--fg:#f5f5f5;--mut:#9a9a9f;--acc:#ffd60a;--red:#ff453a;--clk:#ff453a;--ok:#32d74b;--card:#1c1c1e;--line:#3a3a3c}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
 [hidden]{display:none!important}
-button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.8em 1em;min-height:48px;cursor:pointer}
+button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.8em 1em;min-height:56px;cursor:pointer}
 button:disabled{opacity:.35;cursor:not-allowed}
 button.primary{background:var(--acc);color:#000;border-color:var(--acc);font-weight:700}
 button.on{outline:3px solid var(--acc)}
@@ -31,18 +31,24 @@ label{display:block;margin:.9em 0 .3em;color:var(--mut);font-size:.9rem}
 #setupError,#toast{color:var(--red)}
 #osInfo,#installHint{color:var(--mut);font-size:.95rem}
 #main{display:flex;flex-direction:column;height:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.bar{display:flex;gap:8px;align-items:center;padding:8px 12px;color:var(--mut);font-size:.95rem}
-.bar .sp{flex:1}.bar button{min-height:40px;padding:.3em .7em}
-#clock{flex:1;display:flex;align-items:center;justify-content:center;font-weight:800;font-variant-numeric:tabular-nums;color:var(--acc);line-height:1;font-size:min(62vh,52vw);letter-spacing:-.02em;transition:color .15s}
-#clock.low{color:var(--red)}
-#clock.dim{opacity:.35}
+.bar{position:relative;z-index:3;display:flex;flex-wrap:nowrap;gap:6px;align-items:center;padding:18px 12px 8px;color:var(--mut);font-size:.9rem;white-space:nowrap}
+body.control .bar{padding-top:max(24px,calc(env(safe-area-inset-top) + 10px))}
+body:not(.control) .bar{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:2px}
+body:not(.control) .statusline{padding-top:0;padding-bottom:4px;min-height:1.6em}
+#roleLabel{flex:none}body.control #roleLabel{display:none}
+#connInfo{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.hb{flex:none;width:64px;height:56px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1;border-radius:14px}
+.hb .ic{font-size:1.4rem;line-height:1}.hb small{font-size:.65rem;color:var(--mut)}
+#clock{flex:1 1 0;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-variant-numeric:tabular-nums;color:var(--clk);line-height:1;font-size:min(62vh,52vw);letter-spacing:-.02em;white-space:nowrap;pointer-events:none;transition:color .15s}
+#clock.dim{opacity:.7}
 #clock.alarm{animation:blink .5s steps(1) infinite}
 @keyframes blink{50%{opacity:.25}}
-#statusText{text-align:center;padding:4px 12px 10px;font-size:1.15rem;min-height:2em}
+#statusText{text-align:center;font-size:1.15rem}
+.statusline{display:flex;align-items:center;justify-content:center;padding:4px 12px 10px;min-height:2em}
 #statusText.warn{color:var(--red)}
-#toast{text-align:center;min-height:1.4em;font-size:1rem}
-body.control #clock{flex:0 0 auto;font-size:min(26vh,42vw);padding:1vh 0}
-#controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px;flex:1;min-height:0}
+#toast{text-align:center;font-size:1rem}#toast:empty{display:none}
+body.control #clock{flex:0 0 30%;padding:0 8px}
+#controls{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:12px;padding:12px;flex:1;min-height:0}
 #controls button{font-size:clamp(1.2rem,5vw,2.2rem);font-weight:800;border-radius:20px}
 #startBtn{background:var(--ok);color:#000;border-color:var(--ok)}
 #stopBtn{background:var(--red);color:#000;border-color:var(--red)}
@@ -56,6 +62,11 @@ video{display:block;width:100%;max-height:40vh;border-radius:12px;background:#00
 ul#deviceList{padding-left:1.2em;margin:.3em 0}
 .chk{display:flex;gap:10px;align-items:center;margin:.9em 0;color:var(--fg)}.chk input{width:26px;height:26px}
 .btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.btns button{flex:1}
+.spin{display:inline-block;flex:none;width:1.15em;height:1.15em;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:spin .8s linear infinite;margin-right:.55em}
+@keyframes spin{to{transform:rotate(360deg)}}
+button.busy::before{content:'';display:inline-block;width:1em;height:1em;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;margin-right:.5em;vertical-align:-.15em}
+.statusline.l{justify-content:flex-start;padding:0;min-height:0;margin:.5em 0}
+.btns.stick{position:sticky;bottom:0;z-index:2;background:var(--card);padding:10px 0 2px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -76,13 +87,13 @@ ul#deviceList{padding-left:1.2em;margin:.3em 0}
 
 <section id="main" hidden>
   <header class="bar">
-    <span id="roleLabel"></span><span id="connInfo"></span><span class="sp"></span>
-    <button id="pairBtn" type="button" hidden>＋ Anzeige</button>
-    <button id="soundBtn" type="button" aria-label="Ton aktivieren">🔇</button>
-    <button id="settingsBtn" type="button" aria-label="Einstellungen">⚙︎</button>
+    <span id="roleLabel"></span><span id="connInfo"></span>
+    <button id="pairBtn" class="hb" type="button" aria-label="Anzeige koppeln" hidden><span class="ic">＋</span><small>Anzeige</small></button>
+    <button id="soundBtn" class="hb" type="button" aria-label="Ton aktivieren"><span class="ic" id="soundIc">🔇</span><small>Ton</small></button>
+    <button id="settingsBtn" class="hb" type="button" aria-label="Einstellungen"><span class="ic">⚙︎</span><small>Optionen</small></button>
   </header>
   <div id="clock" role="timer" aria-live="off">24</div>
-  <div id="statusText"></div>
+  <div class="statusline"><span id="mainSpin" class="spin" role="progressbar" aria-label="Bitte warten" hidden></span><span id="statusText"></span></div>
   <div id="toast" role="status"></div>
   <div class="btns" style="padding:0 12px 12px"><button id="rePairBtn" class="primary" type="button" hidden>Neu mit Steuerung koppeln</button></div>
   <div id="controls" hidden>
@@ -118,8 +129,8 @@ ul#deviceList{padding-left:1.2em;margin:.3em 0}
   <video id="hostVideo" playsinline muted hidden></video>
   <textarea id="answerInput" rows="3" placeholder="Antwort-Text hier einfügen oder scannen" spellcheck="false"></textarea>
   <div class="btns"><button id="hostScanBtn" type="button">Antwort scannen (Kamera)</button><button id="applyAnswer" class="primary" type="button">Verbinden</button></div>
-  <p id="pairHostStatus" role="status" class="hint"></p>
-  <div class="btns"><button id="newOffer" type="button">Neuer Code</button><button id="closePairHost" type="button">Schließen</button></div>
+  <p class="hint statusline l"><span id="pairHostSpin" class="spin" role="progressbar" aria-label="Bitte warten" hidden></span><span id="pairHostStatus" role="status"></span></p>
+  <div class="btns stick"><button id="newOffer" type="button">Neuer Code</button><button id="closePairHost" class="primary" type="button">Schließen</button></div>
 </dialog>
 
 <dialog id="pairDisplay">
@@ -134,8 +145,8 @@ ul#deviceList{padding-left:1.2em;margin:.3em 0}
     <textarea id="answerText" readonly rows="3"></textarea>
     <div class="btns"><button id="copyAnswer" type="button">Text kopieren</button></div>
   </div>
-  <p id="pairDispStatus" role="status" class="hint"></p>
-  <div class="btns"><button id="closePairDisplay" type="button">Abbrechen</button></div>
+  <p class="hint statusline l"><span id="pairDispSpin" class="spin" role="progressbar" aria-label="Bitte warten" hidden></span><span id="pairDispStatus" role="status"></span></p>
+  <div class="btns stick"><button id="closePairDisplay" class="primary" type="button">Schließen</button></div>
 </dialog>
 <script>
 // Gemeinsame Raumlogik (Node-Server UND Cloudflare Durable Object). Keine Abhängigkeiten.
@@ -12798,7 +12809,7 @@ return module.exports;})();
   const audioOn = () => !!ctx && ctx.state === 'running';
   function updateSound() {
     const b = $('soundBtn');
-    b.textContent = audioOn() ? '🔊' : '🔇';
+    $('soundIc').textContent = audioOn() ? '🔊' : '🔇';
     b.setAttribute('aria-label', audioOn() ? 'Ton aktiv' : 'Ton aktivieren');
     b.classList.toggle('on', !audioOn());
   }
@@ -12906,6 +12917,7 @@ return module.exports;})();
         const r = room.join(m.id, { role: 'display', name: m.name, os: m.os }, fn, () => ch.close());
         if (!r.ok) { fn({ t: 'error', code: r.code }); setTimeout(() => ch.close(), 200); return; }
         id = m.id; sendFn = fn;
+        clearTimeout(pairTimer); busyOff('pairHost');
         $('pairHostStatus').textContent = `Verbunden: ${m.name || 'Anzeige'} (${m.os || '?'}). Weitere Anzeige: „Neuer Code“.`;
         return;
       }
@@ -12975,7 +12987,7 @@ return module.exports;})();
     const opened = () => {
       connected = true; lastRx = Date.now(); samples.length = 0;
       ch.send(JSON.stringify({ t: 'hello', role: 'display', id: deviceId, name: LS.get('name', ''), os: OS }));
-      startPings(); stopScan(); $('pairDisplay').close(); showMain();
+      startPings(); stopScan(); busyOff('pairDisplay'); $('pairDisplay').close(); showMain();
     };
     ch.onopen = opened;
     ch.onmessage = (e) => { if (ch === dc) { try { onMessage(JSON.parse(e.data)); } catch { /* ignorieren */ } } };
@@ -13019,13 +13031,15 @@ return module.exports;})();
     return r ? r.data : null;
   }
   let scanStream = null, scanTimer = 0, scanVideo = null;
-  async function startScan(video, onCode, onFail) {
+  async function startScan(video, onCode, onFail, key, btnId) {
     stopScan();
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { onFail('Kamera hier nicht verfügbar. Bitte den Code als Text einfügen.'); return; }
+    scanKey = key; busyOn(key, 'Kamera wird gestartet … (Zugriff erlauben, falls gefragt)', btnId);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { scanKey = null; busyOff(key); onFail('Kamera hier nicht verfügbar. Bitte den Code als Text einfügen.'); return; }
     try { scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); }
-    catch (e) { onFail(`Kamera nicht erlaubt/verfügbar (${e.name || 'Fehler'}). Bitte den Code als Text einfügen.`); return; }
+    catch (e) { scanKey = null; busyOff(key); onFail(`Kamera nicht erlaubt/verfügbar (${e.name || 'Fehler'}). Bitte den Code als Text einfügen.`); return; }
     scanVideo = video; video.srcObject = scanStream; video.hidden = false;
     try { await video.play(); } catch { /* autoplay */ }
+    if (scanKey === key) busyOn(key, 'Suche QR-Code … Kamera auf den Code des anderen Geräts richten.');
     const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
     const loop = () => {
       if (!scanStream) return;
@@ -13043,6 +13057,7 @@ return module.exports;})();
   }
   function stopScan() {
     clearTimeout(scanTimer);
+    if (scanKey) { busyOff(scanKey); scanKey = null; }
     if (scanStream) { scanStream.getTracks().forEach((t) => t.stop()); scanStream = null; }
     if (scanVideo) { scanVideo.srcObject = null; scanVideo.hidden = true; scanVideo = null; }
   }
@@ -13074,7 +13089,10 @@ return module.exports;})();
     const ctl = role === 'control';
     const c = devices.filter((d) => d.role === 'control').length, d = devices.filter((x) => x.role === 'display').length;
     $('roleLabel').textContent = ctl ? 'Steuerung' : 'Anzeige';
-    $('connInfo').textContent = connected ? `· ${c} Steuerung · ${d} Anzeige${d === 1 ? '' : 'n'}` : '· getrennt';
+    // Kopfzeile bleibt einzeilig: Steuerung zeigt zuerst die Zahl der Anzeigen (die Steuerungszahl nur, wenn es mehrere gibt)
+    $('connInfo').textContent = !connected ? (ctl ? 'getrennt' : '· getrennt')
+      : ctl ? `${d} Anzeige${d === 1 ? '' : 'n'}${c > 1 ? ` · ${c} Steuerungen` : ''}` : `· ${c} Steuerung · ${d} Anzeige${d === 1 ? '' : 'n'}`;
+    $('mainSpin').hidden = !(SERVER_MODE && !connected); // Fortschrittskreis, solange die Verbindung zum Server (neu) aufgebaut wird
     const [t, warn] = statusLine();
     $('statusText').textContent = t; $('statusText').classList.toggle('warn', warn);
     document.body.classList.toggle('control', ctl);
@@ -13097,13 +13115,54 @@ return module.exports;})();
     tick(); updateSound();
   }
 
+  // ---- Ziffern so groß wie möglich: füllen die freie Fläche in Breite oder Höhe aus (gemessen, daher auf jedem Gerät und jeder Drehung) ----
+  let fitMetrics = null, fitKey = '', fitLast = '';
+  function clockMetrics(cs) {
+    const key = cs.fontFamily + '|' + cs.fontWeight;
+    if (fitMetrics && fitKey === key) return fitMetrics;
+    const probe = document.createElement('span');
+    probe.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;line-height:1;font-size:100px;font-weight:${cs.fontWeight};font-family:${cs.fontFamily};font-variant-numeric:tabular-nums;letter-spacing:-.02em`;
+    probe.textContent = '88'; document.body.appendChild(probe);
+    const adv = probe.getBoundingClientRect().width; probe.remove();
+    let ink = 72, dy = 0;
+    try {
+      const cx = document.createElement('canvas').getContext('2d'); cx.font = `${cs.fontWeight} 100px ${cs.fontFamily}`;
+      const m = cx.measureText('8'), asc = m.actualBoundingBoxAscent, desc = m.actualBoundingBoxDescent;
+      if (asc + desc > 0) ink = asc + desc;
+      if (m.fontBoundingBoxAscent != null && asc + desc > 0) dy = ((100 - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent - (asc - desc) / 2) - 50; // Ziffern optisch mittig
+    } catch { /* Rückfall: Standardwerte */ }
+    fitMetrics = { adv: adv > 0 ? adv : 120, ink, dy }; fitKey = key;
+    return fitMetrics;
+  }
+  function fitClock() {
+    if ($('main').hidden) return;
+    const el = $('clock'), cs = getComputedStyle(el);
+    const W = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    if (!(W > 20 && H > 20) || fitLast === `${W}x${H}`) return;
+    const m = clockMetrics(cs), size = Math.max(20, Math.min((W * 0.99) / (m.adv / 100), (H * 0.98) / (m.ink / 100)));
+    el.style.fontSize = size.toFixed(1) + 'px'; el.style.transform = `translateY(${(-m.dy * size / 100).toFixed(1)}px)`;
+    fitLast = `${W}x${H}`;
+  }
+
+  // ---- Fortschrittskreis: zeigt bei jedem Einrichtungsschritt, dass der letzte Klick etwas ausgelöst hat ----
+  const BUSY = { pairHost: ['pairHostSpin', 'pairHostStatus'], pairDisplay: ['pairDispSpin', 'pairDispStatus'] }, busyBtn = {};
+  let pairTimer = null, scanKey = null;
+  function busyOn(key, text, btnId) {
+    $(BUSY[key][0]).hidden = false; if (text) $(BUSY[key][1]).textContent = text;
+    if (btnId) { busyBtn[key] = btnId; $(btnId).classList.add('busy'); $(btnId).setAttribute('aria-busy', 'true'); }
+  }
+  function busyOff(key) {
+    $(BUSY[key][0]).hidden = true; const b = busyBtn[key];
+    if (b) { $(b).classList.remove('busy'); $(b).removeAttribute('aria-busy'); delete busyBtn[key]; }
+  }
+
   // ---- Setup-Bildschirm ----
   function showSetup(err) {
     stopAll(); LS.del('autostart');
     $('main').hidden = true; $('setup').hidden = false; $('setupError').textContent = err || '';
     updateConnectLabel();
   }
-  function showMain() { $('setup').hidden = true; $('main').hidden = false; render(); requestWake(); }
+  function showMain() { $('setup').hidden = true; $('main').hidden = false; render(); requestWake(); fitClock(); }
   function setRole(r) {
     role = r; LS.set('role', r);
     $('roleDisplay').classList.toggle('on', r === 'display'); $('roleControl').classList.toggle('on', r === 'control');
@@ -13129,31 +13188,35 @@ return module.exports;})();
 
   // ---- Kopplungsdialoge ----
   async function openPairHost() {
-    $('offerText').value = ''; $('answerInput').value = ''; $('pairHostStatus').textContent = 'Code wird erzeugt …';
-    $('offerQr').hidden = true; stopScan();
+    $('offerText').value = ''; $('answerInput').value = '';
+    $('offerQr').hidden = true; stopScan(); clearTimeout(pairTimer);
+    busyOn('pairHost', 'Code wird erzeugt …', 'newOffer');
     if (!$('pairHost').open) $('pairHost').showModal();
     try {
       const code = await hostNewOffer();
       $('offerText').value = code; drawQR($('offerQr'), code);
-      $('pairHostStatus').textContent = 'Tablet: „Mit Steuerung koppeln“ → diesen Code scannen oder einfügen. Danach dessen Antwort hier einlesen.';
-    } catch (e) { $('pairHostStatus').textContent = 'Fehler: ' + e.message; }
+      busyOff('pairHost'); $('pairHostStatus').textContent = 'Tablet: „Mit Steuerung koppeln“ → diesen Code scannen oder einfügen. Danach dessen Antwort hier einlesen.';
+    } catch (e) { busyOff('pairHost'); $('pairHostStatus').textContent = 'Fehler: ' + e.message; }
   }
   async function hostUseAnswer(text) {
-    try { await hostApplyAnswer(text); $('pairHostStatus').textContent = 'Verbinde …'; }
-    catch (e) { $('pairHostStatus').textContent = 'Fehler: ' + e.message; }
+    busyOn('pairHost', 'Antwort wird verarbeitet …', 'applyAnswer');
+    try {
+      await hostApplyAnswer(text); busyOff('pairHost'); busyOn('pairHost', 'Verbinde … (kann einige Sekunden dauern)');
+      clearTimeout(pairTimer); pairTimer = setTimeout(() => { busyOff('pairHost'); $('pairHostStatus').textContent = 'Keine Verbindung zustande gekommen (20 s). „Neuer Code“ erzeugen und erneut versuchen.'; }, 20000);
+    } catch (e) { busyOff('pairHost'); $('pairHostStatus').textContent = 'Fehler: ' + e.message; }
   }
   function openPairDisplay() {
     $('scanInput').value = ''; $('answerText').value = ''; $('answerBox').hidden = true; $('pairDispStatus').textContent = '';
-    stopScan();
+    stopScan(); busyOff('pairDisplay');
     if (!$('pairDisplay').open) $('pairDisplay').showModal();
   }
   async function displayUseOffer(text) {
-    $('pairDispStatus').textContent = 'Antwort wird erzeugt …';
+    busyOn('pairDisplay', 'Antwort wird erzeugt …', 'applyOffer');
     try {
       const code = await displayAcceptOffer(text);
       $('answerText').value = code; drawQR($('answerQr'), code); $('answerBox').hidden = false;
-      $('pairDispStatus').textContent = 'Jetzt die Steuerung diesen Antwort-Code einlesen lassen. Verbindung steht danach automatisch.';
-    } catch (e) { $('pairDispStatus').textContent = 'Fehler: ' + e.message; }
+      busyOff('pairDisplay'); busyOn('pairDisplay', 'Jetzt die Steuerung diesen Antwort-Code einlesen lassen. Die Verbindung steht danach automatisch – warte auf die Steuerung …');
+    } catch (e) { busyOff('pairDisplay'); $('pairDispStatus').textContent = 'Fehler: ' + e.message; }
   }
   async function copy(text, statusEl) {
     try { await navigator.clipboard.writeText(text); statusEl.textContent = 'Kopiert.'; }
@@ -13179,14 +13242,18 @@ return module.exports;})();
   $('newOffer').onclick = openPairHost;
   $('copyOffer').onclick = () => copy($('offerText').value, $('pairHostStatus'));
   $('applyAnswer').onclick = () => hostUseAnswer($('answerInput').value);
-  $('hostScanBtn').onclick = () => startScan($('hostVideo'), (code) => { $('answerInput').value = code; hostUseAnswer(code); }, (msg) => { $('pairHostStatus').textContent = msg; });
-  $('closePairHost').onclick = () => { stopScan(); $('pairHost').close(); };
+  $('hostScanBtn').onclick = () => startScan($('hostVideo'), (code) => { $('answerInput').value = code; hostUseAnswer(code); }, (msg) => { $('pairHostStatus').textContent = msg; }, 'pairHost', 'hostScanBtn');
+  $('closePairHost').onclick = () => $('pairHost').close();
   $('rePairBtn').onclick = openPairDisplay;
-  $('dispScanBtn').onclick = () => startScan($('dispVideo'), (code) => { $('scanInput').value = code; displayUseOffer(code); }, (msg) => { $('pairDispStatus').textContent = msg; });
+  $('dispScanBtn').onclick = () => startScan($('dispVideo'), (code) => { $('scanInput').value = code; displayUseOffer(code); }, (msg) => { $('pairDispStatus').textContent = msg; }, 'pairDisplay', 'dispScanBtn');
   $('applyOffer').onclick = () => displayUseOffer($('scanInput').value);
   $('copyAnswer').onclick = () => copy($('answerText').value, $('pairDispStatus'));
-  $('closePairDisplay').onclick = () => { stopScan(); $('pairDisplay').close(); };
-  for (const id of ['pairHost', 'pairDisplay']) $(id).addEventListener('close', stopScan);
+  $('closePairDisplay').onclick = () => $('pairDisplay').close();
+  // Jeder Weg aus einem Kopplungsdialog (Schließen, Esc, Zurück-Geste) beendet die Kamera und führt in die Hauptansicht (Uhr).
+  // Das Tablet öffnet den Dialog noch vom Setup-Bildschirm aus; von dort geht es mit Schließen in die Hauptansicht, in der „Neu mit Steuerung koppeln“ den Dialog wieder öffnet.
+  if (typeof ResizeObserver === 'function') new ResizeObserver(() => fitClock()).observe($('clock'));
+  addEventListener('resize', () => fitClock());
+  for (const id of ['pairHost', 'pairDisplay']) $(id).addEventListener('close', () => { stopScan(); clearTimeout(pairTimer); busyOff('pairHost'); busyOff('pairDisplay'); if (!$('setup').hidden) showMain(); });
   $('alarmSec').onchange = () => {
     const v = parseInt($('alarmSec').value, 10);
     if (!Number.isInteger(v) || v < 1 || v > 30) { toast('Alarmdauer: 1–30 Sekunden.'); $('alarmSec').value = S ? S.alarmSec : cfg.alarmSec; return; }
