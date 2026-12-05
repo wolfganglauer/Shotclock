@@ -80,6 +80,9 @@ button.busy::before{content:'';display:inline-block;width:1em;height:1em;border:
 .pstep h2{margin:.1em 0 .3em}
 .pstep h2.who,.pstep p.act{display:block;font-size:clamp(1.7rem,7.5vw,2.3rem);line-height:1.15;font-weight:800;margin:.2em 0 .5em}
 .pstep p.act{font-weight:700;font-size:clamp(1.3rem,5.5vw,1.8rem)}
+.whoanz{background:#0d2a14;border:2px solid var(--ok);border-radius:14px;padding:.5em .8em;margin:.3em 0 .6em}
+.whoanz b{display:block;font-size:1.7rem;color:var(--ok);line-height:1.15}
+.whoanz span{display:block;font-size:1rem;color:var(--fg)}
 .dev{color:var(--acc);letter-spacing:.02em}
 .pstep h2.ok{color:var(--ok)}
 .pstep button.primary{min-height:80px;font-size:1.3rem}
@@ -177,6 +180,7 @@ button.linkbtn{background:none;border-color:transparent;color:var(--acc);text-de
 
 <dialog id="pairHost">
   <div class="steps"><b id="hostStepNo">Schritt 2 von 3</b><i id="hostDot1" class="on"></i><i id="hostDot2" class="on"></i><i id="hostDot3"></i></div>
+  <div id="hostWho" class="whoanz" hidden><b id="hostWhoNo">Anzeige 1</b><span id="hostWhoList"></span></div>
   <section id="hostStep1" class="pstep">
     <h2 class="who">📷 <span class="dev">TABLET</span> scannt<br>diesen Code</h2>
     <p class="hint" id="hostHint">Am Tablet: <b>„Neu mit Steuerung koppeln“</b> tippen</p>
@@ -13292,7 +13296,14 @@ return module.exports;})();
   // ---- Kopplungsassistent: ein Schritt je Ansicht, QR-Code als Standardweg, am Ende jedes Schritts ein Link auf die Texteingabe ----
   const wiz = { host: { step: 1, text: { 1: false, 2: false } }, disp: { step: 1, text: { 1: false, 2: false } } };
   let offerQrOk = false, answerQrOk = false, retryTimer = null;
-  const dots = (pre, step, extra = '') => { $(pre + 'StepNo').textContent = `Schritt ${step + 1} von 3` + extra + (pre === 'host' && guided ? ` · Anzeige ${devices.filter((x) => x.role === 'display').length + 1}` : ''); $(pre + 'Dot3').classList.toggle('on', step >= 2); }; // Schritt 1 = App aufs Handy (QR am Tablet), 2 = Tablet scannt Handy-Code, 3 = Handy scannt Tablet-Code
+  function hostWho() { // klare Nummerierung: welche Anzeige wird gerade verbunden, welche sind schon fertig
+    const ds = devices.filter((x) => x.role === 'display'), n = ds.length + 1, show = guided || ds.length > 0;
+    $('hostWho').hidden = !show;
+    $('hostWhoNo').textContent = `Anzeige ${n}`;
+    $('hostWhoList').textContent = ds.length ? ds.map((d, i) => `✓ Anzeige ${i + 1}: ${d.name || d.os || 'Tablet'}`).join(' · ') + ' – jetzt ein ANDERES Tablet' : 'Das erste Tablet';
+    $('closePairHost').textContent = ds.length ? 'Fertig – keine weitere Anzeige' : 'Schließen';
+  }
+  const dots = (pre, step, extra = '') => { $(pre + 'StepNo').textContent = `Schritt ${step + 1} von 3` + extra + (pre === 'host' && guided ? ` · Anzeige ${devices.filter((x) => x.role === 'display').length + 1}` : ''); $(pre + 'Dot3').classList.toggle('on', step >= 2); if (pre === 'host') hostWho(); }; // Schritt 1 = App aufs Handy (QR am Tablet), 2 = Tablet scannt Handy-Code, 3 = Handy scannt Tablet-Code
   const retryScan = (isOpen, again) => { clearTimeout(retryTimer); retryTimer = setTimeout(() => { if (isOpen()) again(); }, 1800); }; // nach einem Fehler wieder scannen (Meldung bleibt kurz stehen)
 
   function hostShow(step) { // Steuerung: 1 = Code zeigen, 2 = Antwort einlesen
