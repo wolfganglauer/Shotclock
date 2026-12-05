@@ -60,7 +60,7 @@ body.control #clock{flex:0 0 calc(30% + (var(--d)*.9 - var(--hb) - var(--sh))*.4
 #controls button{font-size:clamp(1.2rem,5vw,2.2rem);font-weight:800;border-radius:20px}
 #startBtn{background:var(--ok);color:#000;border-color:var(--ok)}
 #stopBtn{background:var(--red);color:#000;border-color:var(--red)}
-dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:18px;width:min(92vw,520px);max-height:90vh;overflow:auto;padding:18px}
+dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:18px;width:min(92vw,520px);margin:calc(env(safe-area-inset-top) + 36px) auto auto;max-height:calc(100vh - env(safe-area-inset-top) - 36px - max(12px,env(safe-area-inset-bottom)));max-height:calc(100dvh - env(safe-area-inset-top) - 36px - max(12px,env(safe-area-inset-bottom)));overflow:auto;padding:18px} /* Abstand zur Oberkante: iOS blendet unter der Statusleiste einen Weichzeichner-Übergang ein, der Inhalt dort verdeckt */
 dialog::backdrop{background:#000a}
 dialog h2{margin:0 0 .3em}
 textarea{font:.8rem monospace;width:100%;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:.6em;user-select:text;-webkit-user-select:text}
