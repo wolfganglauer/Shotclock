@@ -219,7 +219,7 @@ button.linkbtn{background:none;border-color:transparent;color:var(--acc);text-de
   <section id="dispWait" class="pstep" hidden>
     <h2 class="who ok">✓ Code gelesen</h2>
     <p class="act">Am <span class="dev">HANDY</span> jetzt<br>„Tablet hat gescannt“ tippen.</p>
-    <button id="dispShowCode" class="primary" type="button">Handy ist bereit<small>Code für das Handy zeigen (Schritt 3)</small></button>
+    <p class="hint">Gleich erscheint hier der Code für Schritt 3.</p>
     <button id="dispBack0" class="linkbtn" type="button">Zurück: Code neu einlesen</button>
   </section>
   <section id="answerBox" class="pstep" hidden>
@@ -13338,7 +13338,8 @@ return module.exports;})();
     } catch (e) { busyOff('pairHost'); $('pairHostStatus').textContent = 'Fehler: ' + e.message; retryScan(hostStep2Open, hostScan); }
   }
 
-  function dispShow(step) { // Anzeige: 1 = Code der Steuerung einlesen, 2 = „gelesen“-Zwischenschritt, 3 = Antwort-Code zeigen (erst auf Knopfdruck, damit man ihn nicht mit dem alten verwechselt)
+  function dispShow(step) {
+    if (step !== 2) clearTimeout(revealTimer); // Anzeige: 1 = Code der Steuerung einlesen, 2 = „gelesen“-Zwischenschritt, 3 = Antwort-Code zeigen (erst auf Knopfdruck, damit man ihn nicht mit dem alten verwechselt)
     wiz.disp.step = step; stopScan(); clearTimeout(retryTimer);
     $('dispStep1').hidden = step !== 1; $('dispWait').hidden = step !== 2; $('answerBox').hidden = step !== 3;
     dots('disp', step === 3 ? 2 : 1, step === 2 ? ' ✓' : '');
@@ -13353,6 +13354,7 @@ return module.exports;})();
       $('dispToText2').textContent = t ? 'Stattdessen QR-Code zeigen' : 'Stattdessen Text-Code anzeigen';
     }
   }
+  let revealTimer = null; const REVEAL_MS = 3000;
   const dispStep1Open = () => $('pairDisplay').open && wiz.disp.step === 1 && !wiz.disp.text[1];
   function dispScan() {
     startScan($('dispVideo'), (code) => { $('scanInput').value = code; displayUseOffer(code, true); },
@@ -13369,7 +13371,8 @@ return module.exports;})();
     try {
       const code = await displayAcceptOffer(text);
       $('answerText').value = code; drawQR($('answerQr'), code); answerQrOk = !$('answerQr').hidden; wiz.disp.text[2] = !answerQrOk;
-      busyOff('pairDisplay'); dispShow(2); $('pairDispStatus').textContent = ''; // erst „gelesen“ melden; der nächste Code kommt erst nach dem Tippen
+      busyOff('pairDisplay'); dispShow(2); $('pairDispStatus').textContent = ''; // erst „gelesen“ melden; der nächste Code erscheint nach kurzer Pause (ein Tap weniger), nicht sofort
+      clearTimeout(revealTimer); revealTimer = setTimeout(() => { if ($('pairDisplay').open && wiz.disp.step === 2) { dispShow(3); busyOn('pairDisplay', 'Bitte warten – warte auf das Handy …'); } }, REVEAL_MS);
     } catch (e) { busyOff('pairDisplay'); $('pairDispStatus').textContent = 'Fehler: ' + e.message; retryScan(dispStep1Open, dispScan); }
   }
   async function copy(text, statusEl) {
@@ -13439,9 +13442,8 @@ return module.exports;})();
   $('copyAnswer').onclick = () => copy($('answerText').value, $('pairDispStatus'));
   $('dispToText1').onclick = () => { wiz.disp.text[1] = !wiz.disp.text[1]; dispShow(1); };
   $('dispToText2').onclick = () => { wiz.disp.text[2] = !wiz.disp.text[2]; dispShow(2); };
-  $('dispShowCode').onclick = () => { dispShow(3); busyOn('pairDisplay', 'Bitte warten – warte auf das Handy …'); };
-  $('dispBack0').onclick = () => { closeDisplayLink(); busyOff('pairDisplay'); $('pairDispStatus').textContent = ''; wiz.disp.text[1] = false; dispShow(1); };
-  $('dispBack').onclick = () => { busyOff('pairDisplay'); $('pairDispStatus').textContent = ''; wiz.disp.text[1] = false; dispShow(1); };
+  $('dispBack0').onclick = () => { clearTimeout(revealTimer); closeDisplayLink(); busyOff('pairDisplay'); $('pairDispStatus').textContent = ''; wiz.disp.text[1] = false; dispShow(1); };
+  $('dispBack').onclick = () => { clearTimeout(revealTimer); busyOff('pairDisplay'); $('pairDispStatus').textContent = ''; wiz.disp.text[1] = false; dispShow(1); };
   $('closePairDisplay').onclick = () => $('pairDisplay').close();
   if (typeof ResizeObserver === 'function') new ResizeObserver(() => fitClock()).observe($('clock'));
   addEventListener('resize', () => fitClock());
