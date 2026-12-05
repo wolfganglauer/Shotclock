@@ -13279,7 +13279,7 @@ return module.exports;})();
     LS.set('name', $('nameInput').value.trim());
     $('setupError').textContent = '';
     unlockAudio(); // Nutzergeste -> Audio freischalten
-    if (SERVER_MODE) startWs(); else if (role === 'control') startHost(); else openPairDisplay();
+    if (SERVER_MODE) startWs(); else if (role === 'control') startHost(); else openInstall('connect'); // Tablet: zuerst der QR zur Handy-Einrichtung, dann das Koppeln
   }
 
   // ---- Kopplungsassistent: ein Schritt je Ansicht, QR-Code als Standardweg, am Ende jedes Schritts ein Link auf die Texteingabe ----
@@ -13375,14 +13375,14 @@ return module.exports;})();
     const base = /^https?:$/.test(location.protocol) ? location.origin + location.pathname.replace(/[^/]*$/, '') : PAGES_URL;
     return base + '#steuerung';
   }
-  let installGo = false;
-  function openInstall() {
-    installGo = false; const url = installUrl();
+  let installGo = false, installFrom = '';
+  function openInstall(from) {
+    installGo = false; installFrom = from || ''; const url = installUrl();
     $('installUrl').textContent = url.replace(/#steuerung$/, ''); drawQR($('installQr'), url);
     if (!$('installDlg').open) $('installDlg').showModal();
   }
   $('installDlg').addEventListener('close', () => {
-    if (installGo || $('setup').hidden) return;
+    if (installGo || $('setup').hidden || installFrom === 'launch') return; // beim App-Start: „Schließen“ lässt die Rollenwahl stehen, nichts wird gestartet
     if (role === 'display') startHost(); // Abbruch: dieses Gerät arbeitet allein als Steuerung und Anzeige
     toast('Dieses Gerät arbeitet allein als Steuerung.');
   });
@@ -13403,7 +13403,7 @@ return module.exports;})();
   // ---- Ereignisse ----
   $('roleDisplay').onclick = () => { setRole('display'); if (!SERVER_MODE) openInstall(); }; // ein Klick: QR zur Handy-Einrichtung
   $('installNext').onclick = () => { installGo = true; $('installDlg').close(); openPairDisplay(); };
-  $('installSolo').onclick = () => $('installDlg').close();
+  $('installSolo').onclick = () => { installFrom = 'solo'; $('installDlg').close(); };
   $('closeInstall').onclick = () => $('installDlg').close();
   $('installPriv').onclick = privacyOpen; $('privacyBtn').onclick = privacyOpen; $('privacyLink').onclick = privacyOpen;
   $('closePrivacy').onclick = () => $('privacyDlg').close();
@@ -13470,6 +13470,7 @@ return module.exports;})();
     try { history.replaceState(null, '', location.pathname + location.search); } catch { /* egal */ }
     guided = true; setRole('control'); startHost(); openPairHost();
   } else if (LS.get('autostart', '') === '1') { if (SERVER_MODE) startWs(); else if (role === 'control') startHost(); } // beim Öffnen von selbst verbinden
+  else if (!SERVER_MODE && role === 'display') openInstall('launch'); // Tablet beim App-Start: gleich der QR, mit dem man die App auf dem Handy installiert
 
   window.shotclock = {
     state: () => S, offset: () => offset, alarmLog, remaining: remainingMs, ready: () => ready, devices: () => devices, osName: OS,
