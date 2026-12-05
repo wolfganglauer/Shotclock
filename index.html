@@ -77,8 +77,15 @@ button.busy::before{content:'';display:inline-block;width:1em;height:1em;border:
 .steps{display:flex;gap:8px;align-items:center;margin:0 0 .5em}
 .steps b{color:var(--mut);font-weight:600;font-size:.9rem;white-space:nowrap}
 .steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--acc)}
-.pstep h2{display:flex;align-items:center;gap:.4em;font-size:1.45rem;margin:.1em 0 .2em}.pstep .big{font-size:2rem;line-height:1}
-.pstep .instr{font-size:1.05rem;margin:.2em 0 .6em}
+.pstep h2{margin:.1em 0 .3em}
+.pstep h2.who,.pstep p.act{display:block;font-size:clamp(1.7rem,7.5vw,2.3rem);line-height:1.15;font-weight:800;margin:.2em 0 .5em}
+.pstep p.act{font-weight:700;font-size:clamp(1.3rem,5.5vw,1.8rem)}
+.dev{color:var(--acc);letter-spacing:.02em}
+.pstep h2.ok{color:var(--ok)}
+.pstep button.primary{min-height:80px;font-size:1.3rem}
+.pstep button.primary small{display:block;font-size:.85rem;font-weight:500;margin-top:.15em}
+.pstep button.linkbtn{min-height:56px;font-size:1.05rem}
+.btns.stick button{min-height:64px;font-size:1.1rem}
 .pstep>button{display:block;width:100%;margin-top:8px}
 button.linkbtn{background:none;border-color:transparent;color:var(--acc);text-decoration:underline;text-underline-offset:3px}
 .btns.stick{position:sticky;bottom:0;z-index:2;background:var(--card);padding:10px 0 2px;border-top:1px solid var(--line)}
@@ -136,17 +143,14 @@ button.linkbtn{background:none;border-color:transparent;color:var(--acc);text-de
   <div class="btns"><button id="leaveBtn" type="button">Beenden</button><button id="closeSettings" class="primary" type="button">Schließen</button></div>
 </dialog>
 <dialog id="installDlg">
+  <div class="steps"><b id="installStepNo">Schritt 1 von 3</b><i class="on"></i><i></i><i></i></div>
   <section class="pstep">
-    <h2><span class="big">📱</span> Handy als Steuerung</h2>
-    <ol class="steplist">
-      <li>Mit der Handy-Kamera diesen Code scannen und den Link öffnen.</li>
-      <li>Optional als App sichern: iPhone <b>Teilen → Zum Home-Bildschirm</b>, Android <b>⋮ → App installieren</b>.</li>
-      <li>Das Handy wird Steuerung und verbindet danach Anzeige für Anzeige.</li>
-    </ol>
+    <h2 class="who">📷 <span class="dev">HANDY</span> scannt<br>diesen Code</h2>
     <canvas id="installQr" aria-label="QR-Code zur Installation der App auf dem Handy"></canvas>
     <p class="hint" id="installUrl" style="word-break:break-all;text-align:center;user-select:text;-webkit-user-select:text"></p>
-    <p class="priv">🔒 Es werden keine persönlichen Daten geteilt. Der Code enthält nur die Internetadresse der App. Die Geräte verbinden sich später direkt miteinander im lokalen Netz – nur, um Anzeigen mit der Handy-Steuerung zu koppeln. Nur das erste Laden der Seite geht über GitHub (dort ist wie bei jeder Webseite die IP-Adresse sichtbar).</p>
-    <button id="installNext" class="primary" type="button">Handy ist bereit – weiter zum Koppeln</button>
+    <p class="hint">Link öffnen, optional „Zum Home-Bildschirm“.</p>
+    <p class="priv">🔒 Keine persönlichen Daten werden geteilt. Der Code ist nur die App-Adresse; er dient nur dazu, Anzeigen mit der Handy-Steuerung zu verbinden.</p>
+    <button id="installNext" class="primary" type="button">Handy hat die App geöffnet<small>weiter zu Schritt 2</small></button>
     <button id="installSolo" class="linkbtn" type="button">Ohne Handy: dieses Gerät allein nutzen</button>
     <button id="installPriv" class="linkbtn" type="button">Datenschutz im Detail</button>
   </section>
@@ -172,51 +176,54 @@ button.linkbtn{background:none;border-color:transparent;color:var(--acc);text-de
 </dialog>
 
 <dialog id="pairHost">
-  <div class="steps"><b id="hostStepNo">Schritt 1 von 2</b><i id="hostDot1" class="on"></i><i id="hostDot2"></i></div>
+  <div class="steps"><b id="hostStepNo">Schritt 2 von 3</b><i id="hostDot1" class="on"></i><i id="hostDot2" class="on"></i><i id="hostDot3"></i></div>
   <section id="hostStep1" class="pstep">
-    <h2><span class="big">📱</span> Code zeigen</h2>
-    <p class="instr">Am Tablet <b>Anzeige</b> wählen. Das Tablet scannt diesen Code.</p>
+    <h2 class="who">📷 <span class="dev">TABLET</span> scannt<br>diesen Code</h2>
+    <p class="hint" id="hostHint">Am Tablet: <b>„Neu mit Steuerung koppeln“</b> tippen</p>
     <canvas id="offerQr" hidden></canvas>
     <div id="hostText1" hidden>
       <textarea id="offerText" readonly rows="4" aria-label="Code der Steuerung"></textarea>
       <button id="copyOffer" type="button">Text kopieren</button>
     </div>
-    <button id="hostNext" class="primary" type="button">Weiter</button>
+    <button id="hostNext" class="primary" type="button">Tablet hat gescannt<small>weiter zu Schritt 3</small></button>
     <button id="hostToText1" class="linkbtn" type="button">Stattdessen Text-Code verwenden</button>
     <button id="newOffer" class="linkbtn" type="button">Neuen Code erzeugen</button>
   </section>
   <section id="hostStep2" class="pstep" hidden>
-    <h2><span class="big">📷</span> Antwort einlesen</h2>
-    <p class="instr">Kamera auf den Code des Tablets richten. Die Verbindung startet automatisch.</p>
-    <p class="priv">🔒 Kamera nur zum Scannen; es wird nichts gespeichert oder gesendet.</p>
+    <h2 class="who">📷 <span class="dev">HANDY</span> scannt<br>den Code vom <span class="dev">TABLET</span></h2>
     <video id="hostVideo" playsinline muted hidden></video>
     <div id="hostText2" hidden>
       <textarea id="answerInput" rows="4" placeholder="Antwort-Text hier einfügen" spellcheck="false" aria-label="Antwort des Tablets"></textarea>
       <button id="applyAnswer" class="primary" type="button">Verbinden</button>
     </div>
+    <p class="priv">🔒 Kamera nur zum Scannen; nichts wird gespeichert oder gesendet.</p>
     <button id="hostToText2" class="linkbtn" type="button">Stattdessen Text einfügen</button>
-    <button id="hostBack" class="linkbtn" type="button">Zurück zum Code</button>
+    <button id="hostBack" class="linkbtn" type="button">Zurück zu Schritt 2</button>
   </section>
   <p class="hint statusline l"><span id="pairHostSpin" class="spin" role="progressbar" aria-label="Bitte warten" hidden></span><span id="pairHostStatus" role="status"></span></p>
   <div class="btns stick"><button id="closePairHost" type="button">Schließen</button></div>
 </dialog>
 
 <dialog id="pairDisplay">
-  <div class="steps"><b id="dispStepNo">Schritt 1 von 2</b><i id="dispDot1" class="on"></i><i id="dispDot2"></i></div>
+  <div class="steps"><b id="dispStepNo">Schritt 2 von 3</b><i id="dispDot1" class="on"></i><i id="dispDot2" class="on"></i><i id="dispDot3"></i></div>
   <section id="dispStep1" class="pstep">
-    <h2><span class="big">📷</span> Code einlesen</h2>
-    <p class="instr">Am Handy <b>＋ Anzeige</b> tippen und die Kamera auf den Code richten.</p>
-    <p class="priv">🔒 Kamera nur zum Scannen; es wird nichts gespeichert oder gesendet.</p>
+    <h2 class="who">📷 <span class="dev">TABLET</span> scannt<br>den Code vom <span class="dev">HANDY</span></h2>
     <video id="dispVideo" playsinline muted hidden></video>
     <div id="dispText1" hidden>
       <textarea id="scanInput" rows="4" placeholder="Code-Text vom Handy hier einfügen" spellcheck="false" aria-label="Code der Steuerung"></textarea>
       <button id="applyOffer" class="primary" type="button">Weiter</button>
     </div>
+    <p class="priv">🔒 Kamera nur zum Scannen; nichts wird gespeichert oder gesendet.</p>
     <button id="dispToText1" class="linkbtn" type="button">Stattdessen Text-Code einfügen</button>
   </section>
+  <section id="dispWait" class="pstep" hidden>
+    <h2 class="who ok">✓ Code gelesen</h2>
+    <p class="act">Am <span class="dev">HANDY</span> jetzt<br>„Tablet hat gescannt“ tippen.</p>
+    <button id="dispShowCode" class="primary" type="button">Handy ist bereit<small>Code für das Handy zeigen (Schritt 3)</small></button>
+    <button id="dispBack0" class="linkbtn" type="button">Zurück: Code neu einlesen</button>
+  </section>
   <section id="answerBox" class="pstep" hidden>
-    <h2><span class="big">📲</span> Code zeigen</h2>
-    <p class="instr">Das Handy scannt jetzt diesen Code. Danach verbindet sich das Tablet automatisch.</p>
+    <h2 class="who">📷 <span class="dev">HANDY</span> scannt<br>diesen Code</h2>
     <canvas id="answerQr" hidden></canvas>
     <div id="dispText2" hidden>
       <textarea id="answerText" readonly rows="4" aria-label="Antwort-Code"></textarea>
@@ -13285,7 +13292,7 @@ return module.exports;})();
   // ---- Kopplungsassistent: ein Schritt je Ansicht, QR-Code als Standardweg, am Ende jedes Schritts ein Link auf die Texteingabe ----
   const wiz = { host: { step: 1, text: { 1: false, 2: false } }, disp: { step: 1, text: { 1: false, 2: false } } };
   let offerQrOk = false, answerQrOk = false, retryTimer = null;
-  const dots = (pre, step) => { $(pre + 'StepNo').textContent = `Schritt ${step} von 2` + (pre === 'host' && guided ? ` · Anzeige ${devices.filter((x) => x.role === 'display').length + 1}` : ''); $(pre + 'Dot2').classList.toggle('on', step >= 2); };
+  const dots = (pre, step, extra = '') => { $(pre + 'StepNo').textContent = `Schritt ${step + 1} von 3` + extra + (pre === 'host' && guided ? ` · Anzeige ${devices.filter((x) => x.role === 'display').length + 1}` : ''); $(pre + 'Dot3').classList.toggle('on', step >= 2); }; // Schritt 1 = App aufs Handy (QR am Tablet), 2 = Tablet scannt Handy-Code, 3 = Handy scannt Tablet-Code
   const retryScan = (isOpen, again) => { clearTimeout(retryTimer); retryTimer = setTimeout(() => { if (isOpen()) again(); }, 1800); }; // nach einem Fehler wieder scannen (Meldung bleibt kurz stehen)
 
   function hostShow(step) { // Steuerung: 1 = Code zeigen, 2 = Antwort einlesen
@@ -13331,15 +13338,17 @@ return module.exports;})();
     } catch (e) { busyOff('pairHost'); $('pairHostStatus').textContent = 'Fehler: ' + e.message; retryScan(hostStep2Open, hostScan); }
   }
 
-  function dispShow(step) { // Anzeige: 1 = Code der Steuerung einlesen, 2 = Antwort zeigen
+  function dispShow(step) { // Anzeige: 1 = Code der Steuerung einlesen, 2 = „gelesen“-Zwischenschritt, 3 = Antwort-Code zeigen (erst auf Knopfdruck, damit man ihn nicht mit dem alten verwechselt)
     wiz.disp.step = step; stopScan(); clearTimeout(retryTimer);
-    $('dispStep1').hidden = step !== 1; $('answerBox').hidden = step !== 2; dots('disp', step);
-    const t = wiz.disp.text[step];
+    $('dispStep1').hidden = step !== 1; $('dispWait').hidden = step !== 2; $('answerBox').hidden = step !== 3;
+    dots('disp', step === 3 ? 2 : 1, step === 2 ? ' ✓' : '');
     if (step === 1) {
+      const t = wiz.disp.text[1];
       $('dispText1').hidden = !t; $('dispVideo').hidden = true;
       $('dispToText1').textContent = t ? 'Stattdessen Kamera verwenden' : 'Stattdessen Text-Code einfügen';
       if (!t) dispScan();
-    } else {
+    } else if (step === 3) {
+      const t = wiz.disp.text[2];
       $('dispText2').hidden = !t; $('answerQr').hidden = t || !answerQrOk;
       $('dispToText2').textContent = t ? 'Stattdessen QR-Code zeigen' : 'Stattdessen Text-Code anzeigen';
     }
@@ -13360,8 +13369,7 @@ return module.exports;})();
     try {
       const code = await displayAcceptOffer(text);
       $('answerText').value = code; drawQR($('answerQr'), code); answerQrOk = !$('answerQr').hidden; wiz.disp.text[2] = !answerQrOk;
-      busyOff('pairDisplay'); dispShow(2);
-      busyOn('pairDisplay', 'Bitte warten – warte auf die Steuerung …');
+      busyOff('pairDisplay'); dispShow(2); $('pairDispStatus').textContent = ''; // erst „gelesen“ melden; der nächste Code kommt erst nach dem Tippen
     } catch (e) { busyOff('pairDisplay'); $('pairDispStatus').textContent = 'Fehler: ' + e.message; retryScan(dispStep1Open, dispScan); }
   }
   async function copy(text, statusEl) {
@@ -13431,6 +13439,8 @@ return module.exports;})();
   $('copyAnswer').onclick = () => copy($('answerText').value, $('pairDispStatus'));
   $('dispToText1').onclick = () => { wiz.disp.text[1] = !wiz.disp.text[1]; dispShow(1); };
   $('dispToText2').onclick = () => { wiz.disp.text[2] = !wiz.disp.text[2]; dispShow(2); };
+  $('dispShowCode').onclick = () => { dispShow(3); busyOn('pairDisplay', 'Bitte warten – warte auf das Handy …'); };
+  $('dispBack0').onclick = () => { closeDisplayLink(); busyOff('pairDisplay'); $('pairDispStatus').textContent = ''; wiz.disp.text[1] = false; dispShow(1); };
   $('dispBack').onclick = () => { busyOff('pairDisplay'); $('pairDispStatus').textContent = ''; wiz.disp.text[1] = false; dispShow(1); };
   $('closePairDisplay').onclick = () => $('pairDisplay').close();
   if (typeof ResizeObserver === 'function') new ResizeObserver(() => fitClock()).observe($('clock'));
