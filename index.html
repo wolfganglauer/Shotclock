@@ -34,7 +34,9 @@ label{display:block;margin:.9em 0 .3em;color:var(--mut);font-size:.9rem}
 #osInfo,#installHint{color:var(--mut);font-size:.95rem}
 #main{overflow:hidden;display:flex;flex-direction:column;height:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .bar{position:relative;z-index:3;display:flex;flex-wrap:nowrap;gap:6px;align-items:center;padding:18px 12px 8px;color:var(--mut);font-size:.9rem;white-space:nowrap}
-body.control .bar{padding-top:max(24px,calc(env(safe-area-inset-top) + 10px))}
+body.control{--d:calc(env(safe-area-inset-top) + max(24px,env(safe-area-inset-top) + 10px))} /* früherer Abstand zur Oberkante */
+body.control #main{padding-top:0}
+body.control .bar{padding-top:calc(var(--d)*.1)} /* Abstand um 90 % reduziert: Symbole am oberen Rand */
 #installQr{width:min(70vw,300px)}
 .priv{font-size:.9rem;color:var(--mut);border-left:3px solid var(--ok);padding-left:.7em;margin:.6em 0}
 .steplist{margin:.3em 0 .5em;padding-left:1.3em}.steplist li{margin:.25em 0}
@@ -53,7 +55,7 @@ body:not(.control) .statusline{padding-top:0;padding-bottom:4px;min-height:1.6em
 .statusline{display:flex;align-items:center;justify-content:center;padding:4px 12px 10px;min-height:2em}
 #statusText.warn{color:var(--red)}
 #toast{text-align:center;font-size:1rem}#toast:empty{display:none}
-body.control #clock{flex:0 0 30%;padding:0 8px}
+body.control #clock{flex:0 0 calc(30% + var(--d)*.36);padding:0 8px} /* frei gewordene Höhe (90 % von --d) im bisherigen Verhältnis auf Ziffern (40 %) und Buttons (60 %) verteilt */
 #controls{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:12px;padding:12px;flex:1;min-height:0}
 #controls button{font-size:clamp(1.2rem,5vw,2.2rem);font-weight:800;border-radius:20px}
 #startBtn{background:var(--ok);color:#000;border-color:var(--ok)}
