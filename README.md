@@ -16,26 +16,16 @@ Voraussetzung: Alle Geräte sind im selben WLAN. Beim ersten Öffnen braucht jed
 
 **App-Symbol (freiwillig):** Über das Browser-Menü zum Home-Bildschirm hinzufügen. Das Symbol startet eine eigene Uhr, deshalb die Tablets danach einmal darüber neu verbinden.
 
-## Zugangscodes (Paywall)
+## Unterstützung über PayPal
 
-**Zurzeit ausgeschaltet:** Solange `publicKey` im Abschnitt `PAYWALL` der `index.html` leer ist, ist die App für alle frei.
-
-Eingeschaltet braucht nur das Gerät, das die Uhr steuert, einen Zugangscode. Anzeige-Tablets brauchen keinen. Der Code wird ohne Internet auf dem Gerät geprüft und hat einen Namen (z. B. den Verein) und ein Ablaufdatum. Eine laufende Uhr wird nie unterbrochen.
-
-1. `tools/zugangscodes.html` auf dem eigenen Rechner per Doppelklick öffnen (Chrome oder Edge) und „Neuen Schlüssel erzeugen“ tippen. Die Schlüsseldatei sicher aufbewahren und sichern. **Sie gehört nie ins Repository:** Wer sie hat, kann gültige Codes ausstellen. Geht sie verloren, brauchen alle neue Codes.
-2. Den angezeigten öffentlichen Schlüssel bei `publicKey` eintragen. Ab dann ist die Paywall an.
-3. Codes ausstellen: Name und Ablaufdatum eintragen, den Link verschicken. Antippen genügt zum Freischalten. In der App vom Startbildschirm (iPhone) den Code einfügen, weil sie einen eigenen Speicher hat.
-
-**Sperren:** Kennung des Codes bei `revoked` eintragen. Das wirkt auf einem Gerät erst, wenn es das Update geladen hat.
-
-**Grenzen:** Ein Code lässt sich weitergeben, und wer die App-Dateien ändert, kann die Prüfung entfernen. Auch eine verstellte Geräteuhr umgeht das Ablaufdatum.
+Die App ist für alle frei. Steht in der `index.html` bei `DONATE_URL` ein PayPal-Link, bitten Startseite und Einstellungen um freiwillige Unterstützung. Ohne Link ist davon nichts zu sehen.
 
 ## Testen
 
 ```
 npm i --no-save playwright && npx playwright install chromium
 node tests/verbinden.test.js
-node tests/zugang.test.js
+node tests/unterstuetzen.test.js
 ```
 
-`verbinden.test.js` bedient Tablets und Handys in echten Browserfenstern und liest die QR-Codes über eine nachgebildete Kamera. `zugang.test.js` prüft Zugangscodes und das Werkzeug dazu.
+`verbinden.test.js` bedient Tablets und Handys in echten Browserfenstern und liest die QR-Codes über eine nachgebildete Kamera. `unterstuetzen.test.js` prüft die PayPal-Bitte.

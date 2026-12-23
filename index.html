@@ -89,6 +89,7 @@ button.busy::before{content:'';display:inline-block;width:1em;height:1em;border:
 .pstep button.linkbtn{min-height:56px;font-size:1.05rem}
 .btns.stick button{min-height:64px;font-size:1.1rem}
 .pstep>button{display:block;width:100%;margin-top:8px}
+.donate{border:1px solid var(--line);border-radius:14px;padding:.7em 1em;margin:1.2em 0}.donate p{margin:.2em 0 .6em}.donate a{display:flex;align-items:center;justify-content:center;min-height:56px;border:1px solid var(--acc);border-radius:14px;color:var(--acc);font-weight:700;text-decoration:none}.donate .hint{margin:.6em 0 0}
 button.linkbtn{background:none;border-color:transparent;color:var(--acc);text-decoration:underline;text-underline-offset:3px}
 #setup .role{display:block;width:100%;min-height:104px;margin-top:14px;font-size:1.5rem;font-weight:800}
 #setup .role small{display:block;font-size:1rem;font-weight:500;margin-top:.2em}
@@ -113,7 +114,7 @@ video.mirror{transform:scaleX(-1)}
   <button id="roleControl" class="role" type="button">Uhr steuern<small>Handy mit START und STOPP</small></button>
   <p id="setupError" role="alert"></p>
   <p id="installHint"></p>
-  <p id="licenseInfo" class="hint" hidden></p>
+  <div class="donate" hidden><p>Shotclock ist kostenlos. Wenn sie dir hilft, kannst du die Entwicklung freiwillig unterstützen.</p><a target="_blank" rel="noopener noreferrer">Mit PayPal unterstützen</a><p class="hint">Öffnet PayPal im Browser. Alle Funktionen bleiben auch ohne Zahlung frei. Keine Spendenquittung.</p></div>
   <p><button id="privacyLink" class="linkbtn" type="button">Datenschutz: Was wird gespeichert oder geteilt?</button></p>
   <p id="osInfo"></p>
 </section>
@@ -152,14 +153,14 @@ video.mirror{transform:scaleX(-1)}
   <label>Verbundene Geräte</label>
   <ul id="deviceList"></ul>
   <p style="color:var(--mut);font-size:.85rem">Bluetooth-Lautsprecher: im Betriebssystem mit einem Gerät koppeln (Einstellungen → Bluetooth) und dort „Alarm auf diesem Gerät“ aktiv lassen.</p>
-  <div id="licenseRow" hidden><label>Zugang</label><p id="licenseText" style="margin:.3em 0"></p><div class="btns"><button id="licenseBtn" type="button">Zugangscode ändern</button></div></div>
+  <div class="donate" hidden><p>Shotclock ist kostenlos. Wenn sie dir hilft, kannst du die Entwicklung freiwillig unterstützen.</p><a target="_blank" rel="noopener noreferrer">Mit PayPal unterstützen</a><p class="hint">Öffnet PayPal im Browser. Alle Funktionen bleiben auch ohne Zahlung frei. Keine Spendenquittung.</p></div>
   <div class="btns"><button id="privacyBtn" type="button">Datenschutz</button></div>
   <div class="btns"><button id="leaveBtn" type="button">Beenden</button><button id="closeSettings" class="primary" type="button">Schließen</button></div>
 </dialog>
 <dialog id="privacyDlg">
   <h2>🔒 Datenschutz</h2>
   <h3>Gespeichert auf diesem Gerät (nur im Browserspeicher)</h3>
-  <p>Gerätename, zufällige Geräte-ID, gewählte Rolle, Alarm- und Lautstärke-Einstellung und, falls eingegeben, dein Zugangscode. Er wird nur auf diesem Gerät geprüft. Nichts davon geht an Server oder Cloud-Dienste. Name, Geräte-ID, Rolle und Systemname (iOS/Android) erhalten nur deine eigenen, gekoppelten Geräte.</p>
+  <p>Gerätename, zufällige Geräte-ID, gewählte Rolle, Alarm- und Lautstärke-Einstellung. Nichts davon geht an Server oder Cloud-Dienste. Name, Geräte-ID, Rolle und Systemname (iOS/Android) erhalten nur deine eigenen, gekoppelten Geräte.</p>
   <h3>Kamera</h3>
   <p>Nur zum Scannen der Kopplungs-QR-Codes, nur nach deiner Erlaubnis. Die Bilder werden im Arbeitsspeicher ausgewertet, nicht gespeichert, nicht gesendet; nach dem Scan wird die Kamera abgeschaltet. Ohne Kamera geht die Kopplung per Text.</p>
   <h3>Nicht verwendet</h3>
@@ -168,20 +169,12 @@ video.mirror{transform:scaleX(-1)}
   <p>Direkt-Modus: Verbindung nur zwischen deinen Geräten (WebRTC, ohne STUN-/TURN-Server). Der Kopplungscode enthält die lokalen Netzwerkadressen der Geräte und wird nur zwischen ihnen ausgetauscht. Er steht in der App-Adresse hinter dem Zeichen „#“; diesen Teil überträgt der Browser nicht an den Webserver. Dein Betriebssystem kann dafür eine Abfrage zum Zugriff auf das lokale Netzwerk zeigen – bitte erlauben. Nach dem ersten Laden und Installieren läuft alles ohne Internet.</p>
   <h3>Erstes Laden</h3>
   <p>Die App-Dateien kommen von GitHub Pages. Dabei verarbeitet GitHub technisch bedingt die IP-Adresse deines Geräts (siehe Datenschutzhinweise von GitHub). Die App selbst sendet keine Daten dorthin.</p>
+  <div id="donatePrivacy" hidden><h3>Unterstützung über PayPal</h3>
+  <p>Erst wenn du auf „Mit PayPal unterstützen“ tippst, öffnet sich die Seite von PayPal. Dort gelten die Datenschutzhinweise von PayPal. Vorher wird nichts von PayPal geladen, und die App erfährt nicht, ob du gezahlt hast.</p></div>
   <h3>Löschen</h3>
-  <p>„Gespeicherte Daten löschen“ entfernt alle Einstellungen dieser App auf diesem Gerät, auch den Zugangscode.</p>
+  <p>„Gespeicherte Daten löschen“ entfernt alle Einstellungen dieser App auf diesem Gerät.</p>
   <div class="btns"><button id="wipeBtn" type="button">Gespeicherte Daten löschen</button></div>
   <div class="btns stick"><button id="closePrivacy" class="primary" type="button">Schließen</button></div>
-</dialog>
-
-<dialog id="licenseDlg">
-  <h2>Zugangscode eingeben</h2>
-  <p>Zum Steuern der Uhr braucht dieses Gerät einen Zugangscode. Tablets, die nur anzeigen, brauchen keinen.</p>
-  <textarea id="licenseInput" rows="4" placeholder="Zugangscode hier einfügen" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Zugangscode"></textarea>
-  <p id="licenseStatus" role="status"></p>
-  <div class="btns"><button id="licenseApply" class="primary" type="button">Freischalten</button></div>
-  <p id="licenseBuy" hidden><a id="licenseBuyLink" target="_blank" rel="noopener" style="color:var(--acc)">Zugang kaufen</a></p>
-  <div class="btns stick"><button id="licenseClose" type="button">Schließen</button></div>
 </dialog>
 
 <dialog id="pairHost">
@@ -13319,55 +13312,11 @@ return module.exports;})();
     if (b) { $(b).classList.remove('busy'); $(b).removeAttribute('aria-busy'); delete busyBtn[key]; }
   }
 
-  // ---- Zugang (Paywall): Codes sind mit ECDSA P-256 signiert und werden ohne Internet auf dem Gerät geprüft ----
-  // Leerer publicKey = Paywall aus, die App ist frei. Schlüssel und Codes entstehen mit tools/zugangscodes.html.
-  const PAYWALL = {
-    publicKey: '', // öffentlicher Schlüssel (darf jeder sehen); der private Schlüssel gehört nie in dieses Repository
-    buyUrl: '',    // https-Adresse der Kaufseite; leer = kein Kauf-Link
-    revoked: [],   // Kennungen gesperrter Codes; wirkt auf einem Gerät erst, wenn es dieses Update geladen hat
-  };
-  const paywallOn = () => !!PAYWALL.publicKey && !SERVER_MODE;
-  let license = null, afterLicense = null;
-  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-  const deDate = (iso) => iso.split('-').reverse().join('.');
-  async function checkLicense(text) { // gibt {id, name, until} zurück oder wirft mit verständlicher Meldung
-    const m = /SCZ1\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)/.exec(String(text).replace(/\s+/g, ''));
-    if (!m) throw new Error('Das ist kein Zugangscode. Er beginnt mit „SCZ1.“');
-    let ok = false, d = null;
-    try {
-      const key = await crypto.subtle.importKey('raw', unb64u(PAYWALL.publicKey), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
-      ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, unb64u(m[2]), new TextEncoder().encode('SCZ1.' + m[1]));
-      if (ok) d = JSON.parse(new TextDecoder().decode(unb64u(m[1])));
-    } catch { ok = false; }
-    if (!ok || !d || !d.id || !/^\d{4}-\d\d-\d\d$/.test(d.until)) throw new Error('Der Zugangscode ist ungültig oder unvollständig. Bitte ganz kopieren.');
-    if (PAYWALL.revoked.includes(d.id)) throw new Error('Dieser Zugangscode wurde gesperrt.');
-    if (d.until < today()) throw new Error(`Der Zugangscode ist am ${deDate(d.until)} abgelaufen.`);
-    return { id: d.id, name: String(d.name || ''), until: d.until, code: m[0] };
-  }
-  function renderLicense() {
-    const t = license ? `Freigeschaltet für ${license.name}, gültig bis ${deDate(license.until)}` : 'Noch nicht freigeschaltet';
-    $('licenseRow').hidden = $('licenseInfo').hidden = !paywallOn(); $('licenseText').textContent = $('licenseInfo').textContent = t;
-  }
-  function openLicense(msg, next) {
-    afterLicense = next || null; $('licenseInput').value = ''; $('licenseStatus').textContent = msg || '';
-    $('licenseBuy').hidden = !/^https:\/\//.test(PAYWALL.buyUrl); if (!$('licenseBuy').hidden) $('licenseBuyLink').href = PAYWALL.buyUrl;
-    if (!$('licenseDlg').open) $('licenseDlg').showModal();
-  }
-  async function applyLicense(text) {
-    try { license = await checkLicense(text); } catch (e) { $('licenseStatus').textContent = e.message; return; }
-    LS.set('license', license.code); renderLicense();
-    const next = afterLicense; afterLicense = null; $('licenseDlg').close();
-    if (next) next();
-  }
-  // Nur der Start einer neuen Uhr wird geprüft. Eine laufende Uhr wird nie unterbrochen, auch wenn der Code um Mitternacht abläuft.
-  function gate(next) {
-    if (!paywallOn() || (license && license.until >= today())) { next(); return; }
-    openLicense(license ? `Der Zugangscode ist am ${deDate(license.until)} abgelaufen.` : '', next);
-  }
-  async function loadLicense() { // gespeicherten Code beim App-Start prüfen
-    const saved = LS.get('license', ''); let msg = '';
-    if (saved) { try { license = await checkLicense(saved); } catch (e) { msg = e.message; } }
-    renderLicense(); return msg;
+  // ---- Freiwillige Unterstützung ----
+  const DONATE_URL = ''; // PayPal-Link, z. B. https://paypal.me/NAME; leer = nirgends sichtbar
+  if (/^https:\/\/((www\.)?paypal\.com|(www\.)?paypal\.me)\/\S+$/i.test(DONATE_URL)) { // nur PayPal, damit ein Tippfehler niemanden auf eine fremde Seite führt
+    for (const el of document.querySelectorAll('.donate')) { el.querySelector('a').href = DONATE_URL; el.hidden = false; }
+    $('donatePrivacy').hidden = false;
   }
 
   // ---- Setup-Bildschirm ----
@@ -13379,10 +13328,9 @@ return module.exports;})();
   const iconSteps = () => (OS === 'iOS' ? 'In Safari „Teilen“ öffnen und „Zum Home-Bildschirm“ wählen (je nach iOS-Version unter „Mehr“).' : OS === 'Android' ? 'Im Chrome-Menü ⋮ „Zum Startbildschirm hinzufügen“ oder „App installieren“ wählen.' : 'Im Browser-Menü „App installieren“ wählen, falls vorhanden.');
   const installHintText = () => (isStandalone() ? '' : 'Freiwillig, App-Symbol anlegen: ' + iconSteps());
   function chooseRole(r) { // ein Tipp genügt: Rolle wählen startet sofort
-    unlockAudio(); // Nutzergeste -> Audio freischalten
-    if (r === 'control' && !SERVER_MODE) { gate(() => { startHost(); openPairHost(); }); return; }
-    role = r;
+    role = r; unlockAudio(); // Nutzergeste -> Audio freischalten
     if (SERVER_MODE) startWs();
+    else if (r === 'control') { startHost(); openPairHost(); }
     else startDisplay();
   }
   function startDisplay() {
@@ -13507,7 +13455,7 @@ return module.exports;})();
   $('nameInput').onchange = () => LS.set('name', $('nameInput').value.trim());
   $('settingsBtn').onclick = () => { render(); $('settings').showModal(); };
   $('soloBtn').onclick = () => send({ t: 'cmd', c: 'solo' });
-  const soloHere = () => gate(() => { $('pairDisplay').close(); startHost(false); toast('Dieses Gerät zeigt und steuert die Uhr allein.'); }); // nur für jetzt: beim nächsten Start erscheint wieder der Code
+  const soloHere = () => { $('pairDisplay').close(); startHost(false); toast('Dieses Gerät zeigt und steuert die Uhr allein.'); }; // nur für jetzt: beim nächsten Start erscheint wieder der Code
   $('soloHereBtn').onclick = soloHere; $('dispSolo').onclick = soloHere;
   $('closeSettings').onclick = () => $('settings').close();
   $('leaveBtn').onclick = () => { $('settings').close(); showSetup(); };
@@ -13520,11 +13468,7 @@ return module.exports;})();
   $('hostMore').onclick = () => openPairHost();
   $('hostFinish').onclick = $('closePairHost').onclick = () => $('pairHost').close();
   $('hostIcon').onclick = () => { $('hostIconText').textContent = iconSteps() + ' Das Symbol startet eine eigene Uhr: Danach dort „＋ Anzeige“ tippen und die Tablets einmal neu verbinden.'; $('hostIconText').hidden = !$('hostIconText').hidden; };
-  $('hostTakeOver').onclick = () => gate(() => { const code = pendingCode; startHost(); openPairHost(code); });
-  $('licenseApply').onclick = () => applyLicense($('licenseInput').value);
-  $('licenseClose').onclick = () => $('licenseDlg').close();
-  $('licenseDlg').addEventListener('close', () => { afterLicense = null; });
-  $('licenseBtn').onclick = () => openLicense();
+  $('hostTakeOver').onclick = () => { const code = pendingCode; startHost(); openPairHost(code); };
   $('rePairBtn').onclick = () => openPairDisplay();
   $('copyOffer').onclick = () => copy($('offerText').value, $('pairDispStatus'));
   $('applyAnswer').onclick = () => dispUseAnswer($('answerInput').value);
@@ -13570,24 +13514,17 @@ return module.exports;})();
     try { history.replaceState(null, '', location.pathname + location.search); } catch { /* egal */ }
     pendingCode = h.startsWith('#k=') ? h.slice(3) : undefined;
     if (!room && Date.now() - Number(LS.get('beat', '0')) < 120000) { role = 'control'; $('pairHost').showModal(); hostShow('other'); return true; } // sonst liefen zwei Uhren nebeneinander
-    if (room) openPairHost(pendingCode); else gate(() => { startHost(); openPairHost(pendingCode); });
-    return true;
+    if (!room) startHost();
+    openPairHost(pendingCode); return true;
   }
-  function openLicenseLink() { // Link „#z=SCZ1…“: Zugangscode übernehmen, ohne ihn abzutippen
-    const h = location.hash; if (!paywallOn() || !h.startsWith('#z=')) return false;
-    try { history.replaceState(null, '', location.pathname + location.search); } catch { /* egal */ }
-    openLicense(); $('licenseInput').value = h.slice(3); applyLicense(h.slice(3)); return true;
-  }
-  addEventListener('hashchange', () => { if (!openLicenseLink()) openFromLink(); });
+  addEventListener('hashchange', openFromLink);
   const savedRole = role, auto = LS.get('autostart', '') === '1';
   if (!role) role = OS !== 'Desktop' && Math.min(screen.width, screen.height) >= 600 ? 'display' : ''; // Tablet beim ersten Start: gleich der Code fürs Handy
-  function boot(licenseMsg) {
-    if (openLicenseLink() || openFromLink()) return;
+  if (!openFromLink()) {
     if (SERVER_MODE) { if (auto && savedRole) startWs(); }
     else if (role === 'display' && (auto || OS !== 'Desktop')) startDisplay();
-    else if (role === 'control' && auto) { if (paywallOn() && !license) openLicense(licenseMsg, () => startHost()); else startHost(); }
+    else if (role === 'control' && auto) startHost();
   }
-  if (paywallOn()) loadLicense().then(boot); else boot();
 
   window.shotclock = {
     state: () => S, offset: () => offset, alarmLog, remaining: remainingMs, ready: () => ready, devices: () => devices, osName: OS,
