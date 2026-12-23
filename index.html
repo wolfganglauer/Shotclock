@@ -13313,7 +13313,7 @@ return module.exports;})();
   }
 
   // ---- Freiwillige Unterstützung ----
-  const DONATE_URL = ''; // PayPal-Link, z. B. https://paypal.me/NAME; leer = nirgends sichtbar
+  const DONATE_URL = 'https://www.paypal.me/wolfganglauer1'; // PayPal-Link, z. B. https://paypal.me/NAME; leer = nirgends sichtbar
   if (/^https:\/\/((www\.)?paypal\.com|(www\.)?paypal\.me)\/\S+$/i.test(DONATE_URL)) { // nur PayPal, damit ein Tippfehler niemanden auf eine fremde Seite führt
     for (const el of document.querySelectorAll('.donate')) { el.querySelector('a').href = DONATE_URL; el.hidden = false; }
     $('donatePrivacy').hidden = false;
