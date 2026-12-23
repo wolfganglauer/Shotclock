@@ -9,13 +9,17 @@ Voraussetzung: Alle Geräte sind im selben WLAN. Beim ersten Öffnen braucht jed
 1. **Tablet:** Adresse öffnen und die Kamera erlauben. Es erscheint ein QR-Code.
 2. **Handy:** Den Code mit der Kamera-App scannen. Die Shotclock öffnet sich und zeigt einen eigenen Code.
 3. **Handy vor die Kamera des Tablets halten.** Die Verbindung entsteht von selbst.
-4. **Lautstärke prüfen:** Am Tablet mit den Lautstärketasten auf laut stellen und die Stummschaltung ausschalten. Am Handy „Testton auf allen Geräten“ tippen.
+4. **Weiteres Tablet verbinden** oder „Weiter: Ton prüfen“ tippen.
+5. **Ton prüfen:** Das Handy zeigt für jedes Tablet, ob dort noch etwas zu tun ist. Tablets laut stellen, Testton abspielen, bestätigen.
+6. **App-Symbol (freiwillig):** Die Anleitung dazu erscheint nur beim ersten Mal.
+
+Fehlt auf einem Gerät die neueste Version, steht beim Verbinden oben „Neue Version laden“. Beide Geräte brauchen dieselbe Version. Bei jeder Änderung `V` in `sw.js` und `APP_V` in `index.html` gemeinsam erhöhen.
 
 Den Regler „Lautstärke für alle Geräte“ gibt es am Handy unter „Optionen“. Die Lautstärketasten der Geräte kann die App nicht steuern.
 
 **Weiteres Tablet:** Am Handy „Weiteres Tablet verbinden“ oder oben „＋ Anzeige“ tippen, nicht die Kamera-App benutzen. Die Tablets heißen automatisch Anzeige 1, 2, 3.
 
-**Nach einem Neustart:** Die Verbindung muss neu aufgebaut werden, mit denselben zwei Scans.
+**Nach einem Neustart:** Der geführte Start beginnt von selbst, mit denselben zwei Scans.
 
 **App-Symbol (freiwillig):** Über das Browser-Menü zum Home-Bildschirm hinzufügen. Das Symbol startet eine eigene Uhr, deshalb die Tablets danach einmal darüber neu verbinden.
 
@@ -30,6 +34,7 @@ npm i --no-save playwright && npx playwright install chromium
 node tests/verbinden.test.js
 node tests/unterstuetzen.test.js
 node tests/lautstaerke.test.js
+node tests/start.test.js
 ```
 
-`verbinden.test.js` bedient Tablets und Handys in echten Browserfenstern und liest die QR-Codes über eine nachgebildete Kamera. `unterstuetzen.test.js` prüft die PayPal-Bitte, `lautstaerke.test.js` den Lautstärkeregler und die Testtöne.
+`verbinden.test.js` bedient Tablets und Handys in echten Browserfenstern und liest die QR-Codes über eine nachgebildete Kamera. `unterstuetzen.test.js` prüft die PayPal-Bitte, `lautstaerke.test.js` den Lautstärkeregler und die Testtöne, `start.test.js` den geführten Start und das Laden neuer Versionen.

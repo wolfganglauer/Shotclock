@@ -20,7 +20,7 @@ const check = (ok, name) => { if (ok) passed++; else failed++; console.log((ok ?
     const p = await c.newPage(); p.on('pageerror', (e) => errors.push(e.message)); await p.goto(base); await p.waitForFunction(() => window.shotclock); return { p, c, foreign };
   };
   const visible = (p) => p.locator('.donate:visible').count();
-  const toSettings = async (p) => { await p.click('#roleControl'); await p.click('#closePairHost'); await p.click('#settingsBtn'); };
+  const toSettings = async (p) => { await p.click('#roleControl'); await p.click('#closePairHost'); await p.click('#hostFinish'); await p.click('#hostIconDone'); await p.click('#settingsBtn'); };
 
   const real = /DONATE_URL = '([^']*)'/.exec(html)[1];
   check(!real || await visible((await open(real)).p) === 1, 'Eingetragener Link ist leer oder gültig');

@@ -27,13 +27,15 @@ const check = (ok, name) => { if (ok) passed++; else failed++; console.log((ok ?
     await t.fill('#answerInput', await h.inputValue('#answerText')); await t.click('#applyAnswer');
     await h.waitForSelector('#hostDone', { state: 'visible' }); await t.waitForFunction(() => shotclock.ready());
   };
+  const toClock = async (p) => { for (const b of ['#hostNext', '#hostFinish', '#hostIconDone']) if (await seen(p, b)) await p.click(b); };
   const slide = (p, v) => p.evaluate((x) => { const e = document.getElementById('volume'); e.value = x; e.dispatchEvent(new Event('input')); }, v);
 
   const t1 = await open(false), h = await open(true);
   await h.click('#roleControl'); await h.waitForSelector('#offerInput', { state: 'visible' });
   await pair(h, t1);
-  check(await seen(h, '#hostTest') && /Lautstärke prüfen/.test(await h.locator('#hostDone').textContent()), 'Einrichtung am Handy fragt die Lautstärke ab');
-  check(/Tablet ist laut/.test(await h.locator('#hostFinish').textContent()), 'Weiter-Knopf nennt die Bedingung');
+  await h.click('#hostNext');
+  check(await seen(h, '#hostTest') && /Lautstärke prüfen/.test(await h.locator('#hostSound').textContent()), 'Einrichtung am Handy fragt die Lautstärke ab');
+  check(/laut, zur Uhr/.test(await h.locator('#hostFinish').textContent()), 'Weiter-Knopf nennt die Bedingung');
   if (shots) await h.screenshot({ path: path.join(shots, 'ton-handy.png') });
   if (await seen(t1, '#soundHint')) await t1.click('#soundHint');
   check(await t1.waitForSelector('#volHint', { state: 'visible', timeout: 4000 }).then(() => true, () => false), 'Tablet zeigt den Lautstärke-Hinweis');
@@ -45,10 +47,10 @@ const check = (ok, name) => { if (ok) passed++; else failed++; console.log((ok ?
   await h.click('#hostTest'); await h.waitForTimeout(300);
   check((await tones(t1)).length === n1 + 1 && (await tones(h)).length === nh + 1, 'Knopf in der Einrichtung: Testton auf Tablet und Handy');
 
-  const t2 = await open(false); await h.click('#hostMore'); await h.waitForSelector('#offerInput', { state: 'visible' }).catch(() => {});
+  const t2 = await open(false); await toClock(h); await h.click('#pairBtn'); await h.waitForSelector('#offerInput', { state: 'visible' }).catch(() => {});
   if (!(await seen(h, '#offerInput'))) await h.click('#hostToText1');
-  await pair(h, t2); await h.click('#hostFinish');
-  check(!(await seen(h, '#pairHost')), 'Knopf: Tablet ist laut, zur Uhr');
+  await pair(h, t2); await toClock(h);
+  check(!(await seen(h, '#pairHost')), 'Knopf: Alle sind laut, zur Uhr');
 
   await h.click('#settingsBtn'); await slide(h, '0.3'); await h.waitForTimeout(300);
   for (const t of [t1, t2]) check((await t.evaluate(() => shotclock.state().volume)) === 0.3, 'Regler am Handy kommt am Tablet an');
