@@ -37,7 +37,6 @@ label{display:block;margin:.9em 0 .3em;color:var(--mut);font-size:.9rem}
 body.control{--d:calc(env(safe-area-inset-top) + max(24px,env(safe-area-inset-top) + 10px))} /* früherer Abstand zur Oberkante */
 body.control #main{padding-top:0}
 body.control .bar{padding-top:calc(var(--d)*.1 + var(--hb) + var(--sh))} /* Abstand 90 % kleiner, dazu eine Knopfhöhe und weitere 55 px tiefer */
-#installQr{width:min(70vw,300px)}
 .priv{font-size:.9rem;color:var(--mut);border-left:3px solid var(--ok);padding-left:.7em;margin:.6em 0}
 .steplist{margin:.3em 0 .5em;padding-left:1.3em}.steplist li{margin:.25em 0}
 #privacyDlg h3{margin:.9em 0 .2em;font-size:1rem}#privacyDlg p,#privacyDlg li{font-size:.92rem;margin:.2em 0}
@@ -91,24 +90,31 @@ button.busy::before{content:'';display:inline-block;width:1em;height:1em;border:
 .btns.stick button{min-height:64px;font-size:1.1rem}
 .pstep>button{display:block;width:100%;margin-top:8px}
 button.linkbtn{background:none;border-color:transparent;color:var(--acc);text-decoration:underline;text-underline-offset:3px}
+#setup .role{display:block;width:100%;min-height:104px;margin-top:14px;font-size:1.5rem;font-weight:800}
+#setup .role small{display:block;font-size:1rem;font-weight:500;margin-top:.2em}
+#setup .role:not(.on){font-weight:700}
+.num{display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--acc);color:#000;font-weight:800;margin-right:.35em;font-size:.85em}
+video.mirror{transform:scaleX(-1)}
+#hostQr{width:min(100%,56vh)}
+#pairDisplay{width:min(94vw,720px)}
+#dispQr{width:min(100%,36vh)}#dispVideo{max-height:22vh}
+.panel h2{font-size:clamp(1.2rem,4.6vw,1.7rem);line-height:1.2;margin:.3em 0 .4em}
+@media (orientation:landscape) and (min-width:700px){#pairDisplay{width:min(94vw,1000px)}.duo{display:grid;grid-template-columns:1fr 1fr;gap:28px}#dispQr{width:min(100%,54vh)}#dispVideo{max-height:32vh}#pairDisplay .links button{flex-basis:100%;min-height:44px;padding:.3em}#pairDisplay .links{gap:0}.panel h2{font-size:clamp(1.2rem,2.3vw,1.8rem)}}
+.links{display:flex;flex-wrap:wrap;gap:4px}.links button{flex:1 1 220px;min-height:52px}
+#soundHint{margin:0 12px 12px;min-height:64px}
 .btns.stick{position:sticky;bottom:0;z-index:2;background:var(--card);padding:10px 0 2px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
 <section id="setup">
   <h1>Shotclock</h1>
-  <p id="osInfo"></p>
-  <label>Rolle dieses Geräts</label>
-  <div class="seg" role="group" aria-label="Rolle">
-    <button id="roleDisplay" type="button">Anzeige<br><small>Tablet</small></button>
-    <button id="roleControl" type="button">Steuerung<br><small>Handy</small></button>
-  </div>
-  <label for="nameInput">Gerätename</label>
-  <input id="nameInput" type="text" maxlength="24" autocomplete="off">
-  <div class="btns"><button id="connectBtn" class="primary" type="button">Verbinden</button></div>
+  <p>Was soll dieses Gerät tun?</p>
+  <button id="roleDisplay" class="role" type="button">Uhr anzeigen<small>Tablet am Spielfeld</small></button>
+  <button id="roleControl" class="role" type="button">Uhr steuern<small>Handy mit START und STOPP</small></button>
   <p id="setupError" role="alert"></p>
   <p id="installHint"></p>
   <p><button id="privacyLink" class="linkbtn" type="button">Datenschutz: Was wird gespeichert oder geteilt?</button></p>
+  <p id="osInfo"></p>
 </section>
 
 <section id="main" hidden>
@@ -121,7 +127,8 @@ button.linkbtn{background:none;border-color:transparent;color:var(--acc);text-de
   <div id="clock" role="timer" aria-live="off">24</div>
   <div class="statusline"><span id="mainSpin" class="spin" role="progressbar" aria-label="Bitte warten" hidden></span><span id="statusText"></span></div>
   <div id="toast" role="status"></div>
-  <div class="btns" style="padding:0 12px 12px"><button id="rePairBtn" class="primary" type="button" hidden>Neu mit Steuerung koppeln</button><button id="soloHereBtn" type="button" hidden>Dieses Gerät allein nutzen</button><button id="soloBtn" type="button" hidden>Ohne Anzeigen weiter</button></div>
+  <div class="btns" style="padding:0 12px 12px"><button id="rePairBtn" class="primary" type="button" hidden>Mit Handy verbinden</button><button id="soloHereBtn" type="button" hidden>Dieses Gerät allein nutzen</button><button id="soloBtn" type="button" hidden>Ohne Anzeigen weiter</button></div>
+  <button id="soundHint" class="primary" type="button" hidden>🔇 Ton ist aus. Hier tippen zum Einschalten</button>
   <div id="controls" hidden>
     <button id="startBtn" type="button">START</button>
     <button id="stopBtn" type="button">STOPP</button>
@@ -139,27 +146,14 @@ button.linkbtn{background:none;border-color:transparent;color:var(--acc);text-de
   <label for="volume">Lautstärke dieses Geräts</label>
   <input id="volume" type="range" min="0.05" max="1" step="0.05" style="width:100%">
   <div class="btns"><button id="testAlarm" type="button">Alarm testen (1 s)</button></div>
+  <label for="nameInput">Zusatzname dieses Geräts, z. B. „Korb links“ (freiwillig, gilt ab der nächsten Verbindung)</label>
+  <input id="nameInput" type="text" maxlength="12" autocomplete="off">
   <label>Verbundene Geräte</label>
   <ul id="deviceList"></ul>
   <p style="color:var(--mut);font-size:.85rem">Bluetooth-Lautsprecher: im Betriebssystem mit einem Gerät koppeln (Einstellungen → Bluetooth) und dort „Alarm auf diesem Gerät“ aktiv lassen.</p>
   <div class="btns"><button id="privacyBtn" type="button">Datenschutz</button></div>
   <div class="btns"><button id="leaveBtn" type="button">Beenden</button><button id="closeSettings" class="primary" type="button">Schließen</button></div>
 </dialog>
-<dialog id="installDlg">
-  <div class="steps"><b id="installStepNo">Schritt 1 von 3</b><i class="on"></i><i></i><i></i></div>
-  <section class="pstep">
-    <h2 class="who">📷 <span class="dev">HANDY</span> scannt<br>diesen Code</h2>
-    <canvas id="installQr" aria-label="QR-Code zur Installation der App auf dem Handy"></canvas>
-    <p class="hint" id="installUrl" style="word-break:break-all;text-align:center;user-select:text;-webkit-user-select:text"></p>
-    <p class="hint">Link öffnen, optional „Zum Home-Bildschirm“.</p>
-    <p class="priv">🔒 Keine persönlichen Daten werden geteilt. Der Code ist nur die App-Adresse; er dient nur dazu, Anzeigen mit der Handy-Steuerung zu verbinden.</p>
-    <button id="installNext" class="primary" type="button">Handy hat die App geöffnet<small>weiter zu Schritt 2</small></button>
-    <button id="installSolo" class="linkbtn" type="button">Ohne Handy: dieses Gerät allein nutzen</button>
-    <button id="installPriv" class="linkbtn" type="button">Datenschutz im Detail</button>
-  </section>
-  <div class="btns stick"><button id="closeInstall" type="button">Schließen</button></div>
-</dialog>
-
 <dialog id="privacyDlg">
   <h2>🔒 Datenschutz</h2>
   <h3>Gespeichert auf diesem Gerät (nur im Browserspeicher)</h3>
@@ -169,7 +163,7 @@ button.linkbtn{background:none;border-color:transparent;color:var(--acc);text-de
   <h3>Nicht verwendet</h3>
   <p>Mikrofon, Standort, Kontakte, Cookies, Werbung, Analyse, Tracking, fremde Skripte oder Schriften.</p>
   <h3>Netzwerk</h3>
-  <p>Direkt-Modus: Verbindung nur zwischen deinen Geräten (WebRTC, ohne STUN-/TURN-Server). Der Kopplungscode enthält die lokalen Netzwerkadressen der Geräte und wird nur zwischen ihnen ausgetauscht. Dein Betriebssystem kann dafür eine Abfrage zum Zugriff auf das lokale Netzwerk zeigen – bitte erlauben. Nach dem ersten Laden und Installieren läuft alles ohne Internet.</p>
+  <p>Direkt-Modus: Verbindung nur zwischen deinen Geräten (WebRTC, ohne STUN-/TURN-Server). Der Kopplungscode enthält die lokalen Netzwerkadressen der Geräte und wird nur zwischen ihnen ausgetauscht. Er steht in der App-Adresse hinter dem Zeichen „#“; diesen Teil überträgt der Browser nicht an den Webserver. Dein Betriebssystem kann dafür eine Abfrage zum Zugriff auf das lokale Netzwerk zeigen – bitte erlauben. Nach dem ersten Laden und Installieren läuft alles ohne Internet.</p>
   <h3>Erstes Laden</h3>
   <p>Die App-Dateien kommen von GitHub Pages. Dabei verarbeitet GitHub technisch bedingt die IP-Adresse deines Geräts (siehe Datenschutzhinweise von GitHub). Die App selbst sendet keine Daten dorthin.</p>
   <h3>Löschen</h3>
@@ -179,65 +173,75 @@ button.linkbtn{background:none;border-color:transparent;color:var(--acc);text-de
 </dialog>
 
 <dialog id="pairHost">
-  <div class="steps"><b id="hostStepNo">Schritt 2 von 3</b><i id="hostDot1" class="on"></i><i id="hostDot2" class="on"></i><i id="hostDot3"></i></div>
-  <div id="hostWho" class="whoanz" hidden><b id="hostWhoNo">Anzeige 1</b><span id="hostWhoList"></span></div>
+  <div class="steps"><b id="hostStepNo">Schritt 1 von 2</b><i class="on"></i><i id="hostDot2"></i></div>
+  <p id="hostList" class="hint" hidden></p>
+  <section id="hostOther" class="pstep" hidden>
+    <h2 class="who">Auf diesem Handy läuft schon eine Uhr</h2>
+    <p class="act">Für ein weiteres Tablet: zurück zur geöffneten Shotclock und dort <span class="dev">„＋ Anzeige“</span> tippen.</p>
+    <button id="hostTakeOver" type="button">Trotzdem hier eine neue Uhr starten</button>
+  </section>
   <section id="hostStep1" class="pstep">
-    <h2 class="who">📷 <span class="dev">TABLET</span> scannt<br>diesen Code</h2>
-    <p class="hint" id="hostHint">Am Tablet: <b>„Neu mit Steuerung koppeln“</b> tippen</p>
-    <canvas id="offerQr" hidden></canvas>
+    <h2 class="who">Mit dem <span class="dev">HANDY</span> den Code auf dem <span class="dev">TABLET</span> scannen</h2>
+    <video id="hostVideo" playsinline muted hidden></video>
     <div id="hostText1" hidden>
-      <textarea id="offerText" readonly rows="4" aria-label="Code der Steuerung"></textarea>
-      <button id="copyOffer" type="button">Text kopieren</button>
+      <textarea id="offerInput" rows="4" placeholder="Text-Code vom Tablet hier einfügen" spellcheck="false" aria-label="Text-Code vom Tablet"></textarea>
+      <button id="applyOffer" class="primary" type="button">Weiter</button>
     </div>
-    <button id="hostNext" class="primary" type="button">Tablet hat gescannt<small>weiter zu Schritt 3</small></button>
-    <button id="hostToText1" class="linkbtn" type="button">Stattdessen Text-Code verwenden</button>
-    <button id="newOffer" class="linkbtn" type="button">Neuen Code erzeugen</button>
+    <p class="hint">Kein Code auf dem Tablet? Dort „Mit Handy verbinden“ tippen.</p>
+    <button id="hostToText1" class="linkbtn" type="button">Ohne Kamera: Text-Code einfügen</button>
+  </section>
+  <section id="hostRead" class="pstep" hidden>
+    <h2 class="who ok">✓ Tablet erkannt</h2>
   </section>
   <section id="hostStep2" class="pstep" hidden>
-    <h2 class="who">📷 <span class="dev">HANDY</span> scannt<br>den Code vom <span class="dev">TABLET</span></h2>
-    <video id="hostVideo" playsinline muted hidden></video>
+    <h2 class="who">Diesen Code vor die Kamera vom <span class="dev">TABLET</span> halten</h2>
+    <canvas id="hostQr" hidden></canvas>
     <div id="hostText2" hidden>
-      <textarea id="answerInput" rows="4" placeholder="Antwort-Text hier einfügen" spellcheck="false" aria-label="Antwort des Tablets"></textarea>
-      <button id="applyAnswer" class="primary" type="button">Verbinden</button>
+      <textarea id="answerText" readonly rows="4" aria-label="Text-Code vom Handy"></textarea>
+      <button id="copyAnswer" type="button">Text kopieren</button>
     </div>
-    <p class="priv">🔒 Kamera nur zum Scannen; nichts wird gespeichert oder gesendet.</p>
-    <button id="hostToText2" class="linkbtn" type="button">Stattdessen Text einfügen</button>
-    <button id="hostBack" class="linkbtn" type="button">Zurück zu Schritt 2</button>
+    <button id="hostToText2" class="linkbtn" type="button">Ohne Kamera: Text-Code zeigen</button>
+    <button id="hostBack" class="linkbtn" type="button">Tablet-Code neu scannen</button>
+  </section>
+  <section id="hostDone" class="pstep" hidden>
+    <h2 class="who ok" id="hostDoneTitle">✓ Anzeige 1 ist verbunden</h2>
+    <button id="hostFinish" class="primary" type="button">Fertig, zur Uhr</button>
+    <button id="hostMore" type="button">Weiteres Tablet verbinden</button>
+    <button id="hostIcon" class="linkbtn" type="button">Freiwillig: App-Symbol auf dem Handy anlegen</button>
+    <p id="hostIconText" class="priv" hidden></p>
   </section>
   <p class="hint statusline l"><span id="pairHostSpin" class="spin" role="progressbar" aria-label="Bitte warten" hidden></span><span id="pairHostStatus" role="status"></span></p>
-  <div class="btns stick"><button id="closePairHost" type="button">Schließen</button></div>
+  <div id="hostCloseRow" class="btns stick"><button id="closePairHost" type="button">Ohne Tablet weiter</button></div>
 </dialog>
 
 <dialog id="pairDisplay">
-  <div class="steps"><b id="dispStepNo">Schritt 2 von 3</b><i id="dispDot1" class="on"></i><i id="dispDot2" class="on"></i><i id="dispDot3"></i></div>
-  <section id="dispStep1" class="pstep">
-    <h2 class="who">📷 <span class="dev">TABLET</span> scannt<br>den Code vom <span class="dev">HANDY</span></h2>
-    <video id="dispVideo" playsinline muted hidden></video>
-    <div id="dispText1" hidden>
-      <textarea id="scanInput" rows="4" placeholder="Code-Text vom Handy hier einfügen" spellcheck="false" aria-label="Code der Steuerung"></textarea>
-      <button id="applyOffer" class="primary" type="button">Weiter</button>
-    </div>
-    <p class="priv">🔒 Kamera nur zum Scannen; nichts wird gespeichert oder gesendet.</p>
-    <button id="dispToText1" class="linkbtn" type="button">Stattdessen Text-Code einfügen</button>
-  </section>
-  <section id="dispWait" class="pstep" hidden>
-    <h2 class="who ok">✓ Code gelesen</h2>
-    <p class="act">Am <span class="dev">HANDY</span> jetzt<br>„Tablet hat gescannt“ tippen.</p>
-    <p class="hint">Gleich erscheint hier der Code für Schritt 3.</p>
-    <button id="dispBack0" class="linkbtn" type="button">Zurück: Code neu einlesen</button>
-  </section>
-  <section id="answerBox" class="pstep" hidden>
-    <h2 class="who">📷 <span class="dev">HANDY</span> scannt<br>diesen Code</h2>
-    <canvas id="answerQr" hidden></canvas>
-    <div id="dispText2" hidden>
-      <textarea id="answerText" readonly rows="4" aria-label="Antwort-Code"></textarea>
-      <button id="copyAnswer" type="button">Text kopieren</button>
-    </div>
-    <button id="dispToText2" class="linkbtn" type="button">Stattdessen Text-Code anzeigen</button>
-    <button id="dispBack" class="linkbtn" type="button">Zurück: Code neu einlesen</button>
-  </section>
-  <p class="hint statusline l"><span id="pairDispSpin" class="spin" role="progressbar" aria-label="Bitte warten" hidden></span><span id="pairDispStatus" role="status"></span></p>
-  <div class="btns stick"><button id="closePairDisplay" type="button">Schließen</button></div>
+  <div class="duo">
+    <section class="panel">
+      <h2><span class="num">1</span>Diesen Code mit dem <span class="dev">HANDY</span> scannen</h2>
+      <canvas id="dispQr" aria-label="QR-Code: öffnet die App auf dem Handy und verbindet dieses Tablet" hidden></canvas>
+      <div id="dispText1" hidden>
+        <textarea id="offerText" readonly rows="4" aria-label="Text-Code vom Tablet"></textarea>
+        <button id="copyOffer" type="button">Text kopieren</button>
+      </div>
+      <p class="hint"><b>Erstes Tablet:</b> Kamera-App am Handy.<br><b>Uhr läuft schon am Handy:</b> dort „＋ Anzeige“ tippen.</p>
+    </section>
+    <section class="panel">
+      <h2><span class="num">2</span>Code vom <span class="dev">HANDY</span> vor diese Kamera halten</h2>
+      <video id="dispVideo" playsinline muted hidden></video>
+      <div id="dispText2" hidden>
+        <textarea id="answerInput" rows="4" placeholder="Text-Code vom Handy hier einfügen" spellcheck="false" aria-label="Text-Code vom Handy"></textarea>
+        <button id="applyAnswer" class="primary" type="button">Verbinden</button>
+      </div>
+      <p class="hint statusline l"><span id="pairDispSpin" class="spin" role="progressbar" aria-label="Bitte warten" hidden></span><span id="pairDispStatus" role="status"></span></p>
+      <p class="priv">🔒 Beide Geräte müssen im selben WLAN sein. Es werden keine persönlichen Daten geteilt, Kamerabilder werden weder gespeichert noch gesendet.</p>
+      <div class="links">
+        <button id="dispFlip" class="linkbtn" type="button">Andere Kamera verwenden</button>
+        <button id="dispToText" class="linkbtn" type="button">Ohne Kamera: Text-Codes verwenden</button>
+        <button id="dispPriv" class="linkbtn" type="button">Datenschutz im Detail</button>
+      </div>
+    </section>
+  </div>
+  <div class="btns stick"><button id="dispSolo" type="button">Ohne Handy: dieses Gerät allein nutzen</button><button id="closePairDisplay" type="button">Schließen</button></div>
 </dialog>
 <script>
 // Gemeinsame Raumlogik (Node-Server UND Cloudflare Durable Object). Keine Abhängigkeiten.
@@ -12912,6 +12916,7 @@ return module.exports;})();
     $('soundIc').textContent = audioOn() ? '🔊' : '🔇';
     b.setAttribute('aria-label', audioOn() ? 'Ton aktiv' : 'Ton aktivieren');
     b.classList.toggle('on', !audioOn());
+    $('soundHint').hidden = !(role === 'display' && connected && cfg.alarmLocal && !audioOn()); // ohne Tipp am Tablet bliebe der Alarm sonst unbemerkt stumm
   }
   function playAlarm(sec, test) {
     alarmLog.push({ t: Date.now(), sec, test: !!test, played: false });
@@ -12979,7 +12984,7 @@ return module.exports;})();
   }
   function connectWs() {
     wantWs = true; clearTimeout(wsTimer);
-    const q = new URLSearchParams({ room: 'LOCAL', role, id: deviceId, name: LS.get('name', ''), os: OS, alarmSec: String(cfg.alarmSec) });
+    const q = new URLSearchParams({ room: 'LOCAL', role, id: deviceId, name: ownName(), os: OS, alarmSec: String(cfg.alarmSec) });
     const sock = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws?${q}`);
     ws = sock;
     sock.onopen = () => { if (sock !== ws) return; connected = true; wsRetry = 0; samples.length = 0; lastRx = Date.now(); startPings(); render(); };
@@ -12998,16 +13003,21 @@ return module.exports;})();
   }
 
   // ---- Steuerung = Host (Direkt-Modus) ----
-  function startHost() {
+  function startHost(remember = true) {
     stopAll();
-    role = 'control'; LS.set('role', role); LS.set('autostart', '1');
+    role = 'control'; if (remember) { LS.set('role', role); LS.set('autostart', '1'); }
     room = new Room({ staleMs: 7000, sweepMs: 2000 }); // Display schweigt > 7 s -> gilt als getrennt
-    room.join(deviceId, { role: 'control', name: LS.get('name', ''), os: OS, alarmSec: cfg.alarmSec }, (m) => queueMicrotask(() => onMessage(m)));
+    room.join(deviceId, { role: 'control', name: ownName(), os: OS, alarmSec: cfg.alarmSec }, (m) => queueMicrotask(() => onMessage(m)));
     connected = true; lastRx = Date.now(); samples.length = 0;
     showMain(); startPings();
   }
-  let guided = false, autoClosing = false, nextTimer = null; // guided: geführte Einrichtung vom Anzeigegerät (Handy verbindet Anzeige für Anzeige)
-  function attachPeer(ch) { // Datenkanal eines koppelnden Tablets an den Raum hängen
+  const numbers = new Map(); // Geräte-ID -> Nummer: ein Tablet behält seine Nummer, solange die Steuerung läuft
+  function displayNumber(id) {
+    if (!numbers.has(id)) { let n = 1; const used = new Set(numbers.values()); while (used.has(n)) n++; numbers.set(id, n); }
+    return numbers.get(id);
+  }
+  function ownName() { const n = LS.get('name', '').trim(); return /^(iOS|Android|Desktop)-(Anzeige|Steuerung)$/.test(n) ? '' : n; } // frühere Standardnamen zählen nicht als eigener Name
+  function attachPeer(ch, pc) { // Datenkanal eines koppelnden Tablets an den Raum hängen
     let id = null, sendFn = null;
     ch.onmessage = (e) => {
       if (!room) return;
@@ -13015,13 +13025,12 @@ return module.exports;})();
         let m; try { m = JSON.parse(e.data); } catch { return; }
         if (!m || m.t !== 'hello' || m.role !== 'display' || !/^[\w-]{4,40}$/.test(m.id || '')) { ch.close(); return; }
         const fn = (o) => { if (ch.readyState === 'open') ch.send(JSON.stringify(o)); };
-        const r = room.join(m.id, { role: 'display', name: m.name, os: m.os }, fn, () => ch.close());
-        if (!r.ok) { guided = false; fn({ t: 'error', code: r.code }); setTimeout(() => ch.close(), 200); return; }
+        const label = `Anzeige ${displayNumber(m.id)}`, extra = String(m.name || '').trim().slice(0, 12);
+        const r = room.join(m.id, { role: 'display', name: extra ? `${label} ${extra}` : label, os: m.os }, fn, () => ch.close());
+        if (!r.ok) { fn({ t: 'error', code: r.code }); hostStatus(ERR[r.code] || 'Verbindung abgelehnt.'); setTimeout(() => ch.close(), 200); return; }
         id = m.id; sendFn = fn;
-        clearTimeout(pairTimer); busyOff('pairHost');
-        if ($('pairHost').open) { autoClosing = true; $('pairHost').close(); } // verbunden: Dialog schließt von selbst, weitere Anzeige über „＋“
-        toast(`Verbunden: ${m.name || 'Anzeige'} (${m.os || '?'})`);
-        if (guided) { clearTimeout(nextTimer); nextTimer = setTimeout(() => { if (guided && room && !$('pairHost').open) openPairHost(); }, 1500); } // nächstes Gerät
+        const current = hostPending && hostPending.pc === pc; if (current) hostPending = null;
+        if (current && $('pairHost').open) hostDone(label); else toast(`Verbunden: ${label}`);
         return;
       }
       room.handle(id, e.data);
@@ -13032,22 +13041,31 @@ return module.exports;})();
   // ---- Code-Austausch (SDP komprimiert als Text/QR) ----
   const b64u = (u8) => btoa(String.fromCharCode.apply(null, u8)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const unb64u = (s) => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); };
-  async function pipe(bytes, stream) { return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer()); }
-  async function pack(desc) {
-    const bytes = new TextEncoder().encode(JSON.stringify({ t: desc.type, s: desc.sdp }));
-    if (typeof CompressionStream === 'function') return 'SC1.' + b64u(await pipe(bytes, new CompressionStream('deflate-raw')));
-    return 'SC0.' + b64u(bytes);
+  // Kurzer Code: nur die Teile der Verbindungsbeschreibung (SDP), die sich je Gerät unterscheiden. Weniger Inhalt = gröberer, leichter lesbarer QR.
+  const sdpField = (sdp, name) => { const m = new RegExp(`^a=${name}:(.+?)\\r?$`, 'm').exec(sdp); if (!m) throw new Error(`Verbindungsdaten unvollständig (${name}).`); return m[1].trim(); };
+  const offerId = (sdp) => sdpField(sdp, 'ice-ufrag');
+  function pack(desc, replyTo = '') {
+    const fp = sdpField(desc.sdp, 'fingerprint').split(' ');
+    if (fp[0].toLowerCase() !== 'sha-256') throw new Error('Unbekanntes Verfahren für den Fingerabdruck.');
+    const cands = [...desc.sdp.matchAll(/^a=candidate:\S+ 1 udp \d+ (\S+) (\d+) typ host/gim)].map((m) => [m[1], m[2]]);
+    if (!cands.length) throw new Error('Kein Netz gefunden. Bitte dieses Gerät mit dem WLAN verbinden.');
+    cands.sort((a, b) => a[0].includes(':') - b[0].includes(':')); // IPv4 und .local zuerst
+    const parts = [desc.type === 'offer' ? 'T' : 'H', offerId(desc.sdp), sdpField(desc.sdp, 'ice-pwd'), b64u(Uint8Array.from(fp[1].split(':'), (h) => parseInt(h, 16))), sdpField(desc.sdp, 'setup'), sdpField(desc.sdp, 'mid'), replyTo, cands.slice(0, 4).map((c) => c.join(' ')).join(',')];
+    return 'SC2.' + b64u(new TextEncoder().encode(parts.join('|')));
   }
-  async function unpack(text) {
-    const m = /^(SC[01])\.([A-Za-z0-9_-]+)$/.exec(String(text).replace(/\s+/g, ''));
-    if (!m) throw new Error('Ungültiger Code.');
-    let raw = unb64u(m[2]);
-    if (m[1] === 'SC1') {
-      if (typeof DecompressionStream !== 'function') throw new Error('Dieses Gerät kann den Code nicht entpacken (iOS ab 16.4 nötig).');
-      raw = await pipe(raw, new DecompressionStream('deflate-raw'));
-    }
-    const o = JSON.parse(new TextDecoder().decode(raw));
-    return { type: o.t, sdp: o.s };
+  function unpack(text, want) { // want: 'offer' (Code vom Tablet) oder 'answer' (Code vom Handy)
+    const t = String(text).replace(/\s+/g, ''), m = /SC2\.([A-Za-z0-9_-]+)/.exec(t);
+    if (!m) throw new Error(/^SC[01]\./.test(t) || t.includes('#steuerung') ? 'Das andere Gerät nutzt eine alte App-Version. Bitte dort die App schließen und neu öffnen.' : 'Das ist kein Shotclock-Code.');
+    let p; try { p = new TextDecoder().decode(unb64u(m[1])).split('|'); } catch { p = []; }
+    const [kind, ufrag, pwd, fp, setup, mid, replyTo, cands] = p, safe = /^[\w+/=-]+$/;
+    if (p.length !== 8 || !/^[TH]$/.test(kind) || ![ufrag, pwd, fp, mid].every((x) => safe.test(x)) || !/^(actpass|active|passive)$/.test(setup) || !cands || !cands.split(',').every((c) => /^[\w.:-]+ \d{1,5}$/.test(c))) throw new Error('Der Code ist unvollständig. Bitte erneut versuchen.');
+    const type = kind === 'T' ? 'offer' : 'answer';
+    if (type !== want) throw new Error(want === 'offer' ? 'Das ist der Code vom Handy. Gebraucht wird der Code vom Tablet.' : 'Das ist der Code eines Tablets. Gebraucht wird der Code vom Handy.');
+    const hex = Array.from(unb64u(fp), (b) => b.toString(16).padStart(2, '0').toUpperCase()).join(':');
+    const sdp = ['v=0', 'o=- 1 2 IN IP4 127.0.0.1', 's=-', 't=0 0', `a=group:BUNDLE ${mid}`, 'm=application 9 UDP/DTLS/SCTP webrtc-datachannel', 'c=IN IP4 0.0.0.0',
+      ...cands.split(',').map((c, i) => `a=candidate:${i + 1} 1 udp ${2122260223 - i * 256} ${c} typ host`),
+      `a=ice-ufrag:${ufrag}`, `a=ice-pwd:${pwd}`, 'a=ice-options:trickle', `a=fingerprint:sha-256 ${hex}`, `a=setup:${setup}`, `a=mid:${mid}`, 'a=sctp-port:5000', 'a=max-message-size:262144', ''].join('\r\n');
+    return { desc: { type, sdp }, replyTo };
   }
   function gathered(pc) { // auf alle lokalen Adressen warten (kein Trickle, es gibt keinen Server)
     return new Promise((res) => {
@@ -13058,45 +13076,60 @@ return module.exports;})();
   }
   const newPc = () => new RTCPeerConnection({ iceServers: [] }); // bewusst ohne STUN/TURN: nur lokales Netz
 
-  async function hostNewOffer() {
-    if (hostPending && hostPending.dc.readyState !== 'open') { hostPcs.delete(hostPending.pc); hostPending.pc.close(); }
-    const pc = newPc(), ch = pc.createDataChannel('sc');
-    hostPending = { pc, dc: ch }; hostPcs.add(pc); attachPeer(ch);
-    pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' || pc.connectionState === 'closed') { try { ch.close(); } catch { /* egal */ } } };
-    await pc.setLocalDescription(await pc.createOffer());
-    await gathered(pc);
-    return pack(pc.localDescription);
+  function dropPending() {
+    if (!hostPending) return;
+    const { pc } = hostPending; hostPending = null; hostPcs.delete(pc); pc.onconnectionstatechange = null; pc.close();
   }
-  async function hostApplyAnswer(text) {
-    const d = await unpack(text);
-    if (d.type !== 'answer') throw new Error('Das ist kein Antwort-Code einer Anzeige.');
-    if (!hostPending) throw new Error('Erst „Neuer Code“ erzeugen.');
-    await hostPending.pc.setRemoteDescription(d);
-  }
-  async function displayAcceptOffer(text) {
-    const d = await unpack(text);
-    if (d.type !== 'offer') throw new Error('Das ist kein Code der Steuerung.');
-    closeDisplayLink();
-    const pc = newPc(); dispPc = pc;
-    pc.ondatachannel = (e) => setupDisplayChannel(e.channel);
-    pc.onconnectionstatechange = () => { if (pc === dispPc && (pc.connectionState === 'failed' || pc.connectionState === 'closed')) linkLost(); };
-    await pc.setRemoteDescription(d);
+  async function hostAccept(text) { // Handy: Code des Tablets annehmen, eigenen Code erzeugen
+    const { desc } = unpack(text, 'offer');
+    dropPending();
+    const pc = newPc(); hostPending = { pc, offer: text }; hostPcs.add(pc);
+    let ch = null;
+    pc.ondatachannel = (e) => { ch = e.channel; attachPeer(ch, pc); };
+    pc.onconnectionstatechange = () => {
+      if (pc.connectionState !== 'failed' && pc.connectionState !== 'closed') return;
+      if (ch) { try { ch.close(); } catch { /* egal */ } }
+      if (hostPending && hostPending.pc === pc && $('pairHost').open && wiz.step === 2) hostUseOffer(hostPending.offer, true); // Wartezeit des Browsers abgelaufen: still einen frischen Code zeigen
+    };
+    await pc.setRemoteDescription(desc);
     await pc.setLocalDescription(await pc.createAnswer());
     await gathered(pc);
-    return pack(pc.localDescription);
+    return pack(pc.localDescription, offerId(desc.sdp));
+  }
+  async function displayNewOffer() { // Tablet: erzeugt den Code, der die App am Handy öffnet und zugleich koppelt
+    closeDisplayLink();
+    const pc = newPc(); dispPc = pc;
+    setupDisplayChannel(pc.createDataChannel('sc'));
+    pc.onconnectionstatechange = () => { if (pc === dispPc && (pc.connectionState === 'failed' || pc.connectionState === 'closed')) linkLost(); };
+    await pc.setLocalDescription(await pc.createOffer());
+    await gathered(pc);
+    return pc === dispPc ? pack(pc.localDescription) : null; // null: inzwischen überholt
+  }
+  function checkAnswer(text) { // wirft, wenn der Code nicht zur aktuellen Anzeige dieses Tablets gehört
+    const { desc, replyTo } = unpack(text, 'answer');
+    if (!dispPc || !dispPc.localDescription || replyTo !== offerId(dispPc.localDescription.sdp)) throw new Error('Der Code am Handy ist veraltet. Am Handy „Tablet-Code neu scannen“ tippen.');
+    return desc;
+  }
+  async function displayApplyAnswer(text) {
+    const desc = checkAnswer(text);
+    if (dispPc.signalingState !== 'have-local-offer') return; // schon angenommen
+    await dispPc.setRemoteDescription(desc);
   }
   function setupDisplayChannel(ch) {
     dc = ch;
     const opened = () => {
-      connected = true; lastRx = Date.now(); samples.length = 0;
-      ch.send(JSON.stringify({ t: 'hello', role: 'display', id: deviceId, name: LS.get('name', ''), os: OS }));
-      startPings(); stopScan(); busyOff('pairDisplay'); $('pairDisplay').close(); showMain();
+      if (ch !== dc) return;
+      connected = true; everConnected = true; lastRx = Date.now(); samples.length = 0;
+      ch.send(JSON.stringify({ t: 'hello', role: 'display', id: deviceId, name: ownName(), os: OS }));
+      unlockAudio(); // solange die Kamera läuft, erlauben manche Browser Ton ohne Tipp; sonst erscheint der Hinweis-Knopf
+      startPings(); $('pairDisplay').close(); showMain();
     };
     ch.onopen = opened;
     ch.onmessage = (e) => { if (ch === dc) { try { onMessage(JSON.parse(e.data)); } catch { /* ignorieren */ } } };
     ch.onclose = () => { if (ch === dc) linkLost(); };
     if (ch.readyState === 'open') opened();
   }
+  let everConnected = false;
   function linkLost() { connected = false; ready = false; render(); }
   function closeDisplayLink() {
     const c = dc, p = dispPc; dc = null; dispPc = null;
@@ -13108,9 +13141,9 @@ return module.exports;})();
     wantWs = false; clearTimeout(wsTimer);
     if (ws) { const w = ws; ws = null; w.onclose = null; try { w.close(); } catch { /* egal */ } }
     closeDisplayLink();
-    if (room) { room.dispose(); room = null; }
+    if (room) { room.dispose(); room = null; if (devices.some((d) => d.role === 'display')) LS.del('beat'); }
     for (const p of hostPcs) { try { p.close(); } catch { /* egal */ } }
-    hostPcs.clear(); hostPending = null;
+    hostPcs.clear(); hostPending = null; numbers.clear();
     connected = false; ready = false; S = null; devices = []; lastClock = '';
   }
 
@@ -13124,8 +13157,8 @@ return module.exports;})();
       const c = canvas.getContext('2d');
       c.fillStyle = '#fff'; c.fillRect(0, 0, size, size); c.fillStyle = '#000';
       for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) c.fillRect((k + quiet) * px, (r + quiet) * px, px, px);
-      canvas.hidden = false;
-    } catch { canvas.hidden = true; } // zu groß für QR: Text-Code bleibt nutzbar
+      canvas.hidden = false; return true;
+    } catch { canvas.hidden = true; return false; } // zu groß für QR: Text-Code bleibt nutzbar
   }
   function qrRoundtrip(text) { // Selbsttest: QR zeichnen und wieder lesen
     const cv = document.createElement('canvas'); drawQR(cv, text);
@@ -13133,33 +13166,43 @@ return module.exports;})();
     const r = jsQR(img.data, img.width, img.height);
     return r ? r.data : null;
   }
-  let scanStream = null, scanTimer = 0, scanVideo = null;
-  async function startScan(video, onCode, onFail, key, btnId) {
-    stopScan();
-    scanKey = key; busyOn(key, 'Kamera wird gestartet … (Zugriff erlauben, falls gefragt)', btnId);
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { scanKey = null; busyOff(key); onFail('Kamera hier nicht verfügbar. Bitte den Code als Text einfügen.'); return; }
-    try { scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); }
-    catch (e) { scanKey = null; busyOff(key); onFail(`Kamera nicht erlaubt/verfügbar (${e.name || 'Fehler'}). Bitte den Code als Text einfügen.`); return; }
-    scanVideo = video; video.srcObject = scanStream; video.hidden = false;
-    try { await video.play(); } catch { /* autoplay */ }
-    if (scanKey === key) busyOn(key, 'Suche QR-Code … Kamera auf den Code des anderen Geräts richten.');
+  let scanStream = null, scanTimer = 0, scanVideo = null, scanRun = 0;
+  // Liest laufend QR-Codes. onCode wirft einen Fehler, wenn der Code nicht passt: Meldung zeigen und weiter scannen.
+  async function startScan(video, facing, key, onCode, onFail) {
+    stopScan(); const run = ++scanRun;
+    scanKey = key; busyOn(key, 'Kamera startet. Bitte den Zugriff erlauben, falls gefragt.');
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nicht vorhanden');
+      const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      if (run !== scanRun) { st.getTracks().forEach((t) => t.stop()); return; }
+      scanStream = st;
+    } catch (e) {
+      if (run !== scanRun) return;
+      stopScan(); onFail(`Kamera nicht verfügbar (${e.name === 'Error' ? e.message : e.name}). Kamera in den Geräte-Einstellungen erlauben oder die Text-Codes verwenden.`); return;
+    }
+    scanVideo = video; video.srcObject = scanStream; video.classList.toggle('mirror', facing === 'user'); video.hidden = false;
+    video.play().catch(() => {}); // Autoplay gesperrt
+    busyOn(key, 'Kamera sucht den Code …');
     const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+    let bad = '';
     const loop = () => {
-      if (!scanStream) return;
+      if (run !== scanRun || !scanStream) return;
       if (video.videoWidth) {
-        const sc = Math.min(1, 720 / video.videoWidth);
+        const sc = Math.min(1, 1080 / video.videoWidth);
         cv.width = Math.round(video.videoWidth * sc); cv.height = Math.round(video.videoHeight * sc);
         cx.drawImage(video, 0, 0, cv.width, cv.height);
         const img = cx.getImageData(0, 0, cv.width, cv.height);
         const r = jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
-        if (r && /^SC[01]\./.test(r.data)) { stopScan(); onCode(r.data); return; }
+        if (r && r.data && r.data !== bad) {
+          try { onCode(r.data); return; } catch (e) { bad = r.data; busyOn(key, e.message); }
+        }
       }
       scanTimer = setTimeout(loop, 120);
     };
     loop();
   }
   function stopScan() {
-    clearTimeout(scanTimer);
+    scanRun++; clearTimeout(scanTimer);
     if (scanKey) { busyOff(scanKey); scanKey = null; }
     if (scanStream) { scanStream.getTracks().forEach((t) => t.stop()); scanStream = null; }
     if (scanVideo) { scanVideo.srcObject = null; scanVideo.hidden = true; scanVideo = null; }
@@ -13180,7 +13223,7 @@ return module.exports;})();
     el.classList.toggle('dim', !ready || !connected);
   }
   function statusLine() {
-    if (!connected) return [SERVER_MODE ? 'Keine Verbindung zum Server – verbinde neu …' : role === 'display' ? 'Verbindung zur Steuerung getrennt' : 'Nicht gestartet', true];
+    if (!connected) return [SERVER_MODE ? 'Keine Verbindung zum Server – verbinde neu …' : role === 'display' ? (everConnected ? 'Verbindung zum Handy getrennt' : 'Noch nicht mit einem Handy verbunden') : 'Nicht gestartet', true];
     if (!ready) {
       const hasC = devices.some((d) => d.role === 'control'), hasD = devices.some((d) => d.role === 'display');
       if (!hasC && !hasD) return ['Warte auf Steuerung und Anzeige', true];
@@ -13191,7 +13234,8 @@ return module.exports;})();
   function render() {
     const ctl = role === 'control';
     const c = devices.filter((d) => d.role === 'control').length, d = devices.filter((x) => x.role === 'display').length;
-    $('roleLabel').textContent = ctl ? 'Steuerung' : 'Anzeige';
+    const me = devices.find((x) => x.id === deviceId);
+    $('roleLabel').textContent = ctl ? 'Steuerung' : (me && me.name) || 'Anzeige';
     // Kopfzeile bleibt einzeilig: Steuerung zeigt zuerst die Zahl der Anzeigen (die Steuerungszahl nur, wenn es mehrere gibt)
     $('connInfo').textContent = !connected ? (ctl ? 'getrennt' : '· getrennt')
       : ctl ? `${d} Anzeige${d === 1 ? '' : 'n'}${c > 1 ? ` · ${c} Steuerungen` : ''}` : `· ${c} Steuerung · ${d} Anzeige${d === 1 ? '' : 'n'}`;
@@ -13267,147 +13311,113 @@ return module.exports;})();
   function showSetup(err) {
     stopAll(); LS.del('autostart');
     $('main').hidden = true; $('setup').hidden = false; $('setupError').textContent = err || '';
-    updateConnectLabel();
   }
   function showMain() { $('setup').hidden = true; $('main').hidden = false; render(); requestWake(); fitClock(); }
-  function setRole(r) {
-    role = r; LS.set('role', r);
-    $('roleDisplay').classList.toggle('on', r === 'display'); $('roleControl').classList.toggle('on', r === 'control');
-    $('roleDisplay').setAttribute('aria-pressed', r === 'display'); $('roleControl').setAttribute('aria-pressed', r === 'control');
-    updateConnectLabel();
+  const iconSteps = () => (OS === 'iOS' ? 'In Safari „Teilen“ öffnen und „Zum Home-Bildschirm“ wählen (je nach iOS-Version unter „Mehr“).' : OS === 'Android' ? 'Im Chrome-Menü ⋮ „Zum Startbildschirm hinzufügen“ oder „App installieren“ wählen.' : 'Im Browser-Menü „App installieren“ wählen, falls vorhanden.');
+  const installHintText = () => (isStandalone() ? '' : 'Freiwillig, App-Symbol anlegen: ' + iconSteps());
+  function chooseRole(r) { // ein Tipp genügt: Rolle wählen startet sofort
+    role = r; unlockAudio(); // Nutzergeste -> Audio freischalten
+    if (SERVER_MODE) startWs();
+    else if (r === 'control') { startHost(); openPairHost(); }
+    else startDisplay();
   }
-  function updateConnectLabel() { $('connectBtn').textContent = SERVER_MODE ? 'Verbinden' : role === 'control' ? 'Steuerung starten' : 'Mit Steuerung koppeln'; }
-  function installHintText() {
-    if (isStandalone()) return 'Als App installiert.';
-    if (SERVER_MODE && OS === 'iOS') return 'Icon: in Safari Teilen → „Zum Home-Bildschirm“ → „Hinzufügen“.';
-    if (SERVER_MODE && OS === 'Android') return 'Icon: Chrome-Menü ⋮ → „App installieren“ bzw. „Zum Startbildschirm“.';
-    if (OS === 'iOS') return 'Tipp: In Safari Teilen → „Zum Home-Bildschirm“, falls die Datei über einen Browser-Link geöffnet wurde.';
-    if (OS === 'Android') return 'Tipp: Datei in Chrome öffnen (Dateien-App → „Öffnen mit“ → Chrome).';
-    return 'Im Browser nutzbar.';
-  }
-  function doConnect() {
-    if (!role) return ($('setupError').textContent = 'Bitte Rolle wählen.');
-    LS.set('name', $('nameInput').value.trim());
-    $('setupError').textContent = '';
-    unlockAudio(); // Nutzergeste -> Audio freischalten
-    if (SERVER_MODE) startWs(); else if (role === 'control') startHost(); else openInstall('connect'); // Tablet: zuerst der QR zur Handy-Einrichtung, dann das Koppeln
+  function startDisplay() {
+    stopAll(); role = 'display'; LS.set('role', role); LS.set('autostart', '1');
+    showMain(); openPairDisplay();
   }
 
-  // ---- Kopplungsassistent: ein Schritt je Ansicht, QR-Code als Standardweg, am Ende jedes Schritts ein Link auf die Texteingabe ----
-  const wiz = { host: { step: 1, text: { 1: false, 2: false } }, disp: { step: 1, text: { 1: false, 2: false } } };
-  let offerQrOk = false, answerQrOk = false, retryTimer = null;
-  function hostWho() { // klare Nummerierung: welche Anzeige wird gerade verbunden, welche sind schon fertig
-    const ds = devices.filter((x) => x.role === 'display'), n = ds.length + 1, show = guided || ds.length > 0;
-    $('hostWho').hidden = !show;
-    $('hostWhoNo').textContent = `Anzeige ${n}`;
-    $('hostWhoList').textContent = ds.length ? ds.map((d, i) => `✓ Anzeige ${i + 1}: ${d.name || d.os || 'Tablet'}`).join(' · ') + ' – jetzt ein ANDERES Tablet' : 'Das erste Tablet';
-    $('closePairHost').textContent = ds.length ? 'Fertig – keine weitere Anzeige' : 'Schließen';
-  }
-  const dots = (pre, step, extra = '') => { $(pre + 'StepNo').textContent = `Schritt ${step + 1} von 3` + extra + (pre === 'host' && guided ? ` · Anzeige ${devices.filter((x) => x.role === 'display').length + 1}` : ''); $(pre + 'Dot3').classList.toggle('on', step >= 2); if (pre === 'host') hostWho(); }; // Schritt 1 = App aufs Handy (QR am Tablet), 2 = Tablet scannt Handy-Code, 3 = Handy scannt Tablet-Code
-  const retryScan = (isOpen, again) => { clearTimeout(retryTimer); retryTimer = setTimeout(() => { if (isOpen()) again(); }, 1800); }; // nach einem Fehler wieder scannen (Meldung bleibt kurz stehen)
-
-  function hostShow(step) { // Steuerung: 1 = Code zeigen, 2 = Antwort einlesen
-    wiz.host.step = step; stopScan(); clearTimeout(retryTimer);
-    $('hostStep1').hidden = step !== 1; $('hostStep2').hidden = step !== 2; dots('host', step);
-    const t = wiz.host.text[step];
+  // ---- Verbinden in zwei Schritten: 1 = Handy scannt Tablet (öffnet dabei die App), 2 = Tablet scannt Handy ----
+  const HOST_VIEWS = { other: 'hostOther', 1: 'hostStep1', read: 'hostRead', 2: 'hostStep2', done: 'hostDone' };
+  const wiz = { step: 1, text1: false, text2: false };
+  const hostStatus = (t) => { $('pairHostStatus').textContent = t; };
+  function hostShow(step) {
+    wiz.step = step; stopScan(); busyOff('pairHost'); hostStatus('');
+    for (const k in HOST_VIEWS) $(HOST_VIEWS[k]).hidden = String(step) !== k;
+    const done = step === 'done', ds = devices.filter((x) => x.role === 'display');
+    $('hostStepNo').textContent = done ? 'Fertig' : `Schritt ${step === 2 ? 2 : 1} von 2`;
+    $('hostStepNo').parentNode.hidden = step === 'other'; $('hostDot2').classList.toggle('on', step === 2 || done);
+    $('hostList').hidden = done || !ds.length; $('hostList').textContent = 'Schon verbunden: ' + ds.map((d) => '✓ ' + d.name).join(', ');
+    $('hostCloseRow').hidden = done; $('closePairHost').textContent = step === 'other' ? 'Schließen' : ds.length ? 'Kein weiteres Tablet verbinden' : 'Ohne Tablet weiter';
     if (step === 1) {
-      $('hostText1').hidden = !t; $('offerQr').hidden = t || !offerQrOk;
-      $('hostToText1').textContent = t ? 'Stattdessen QR-Code zeigen' : 'Stattdessen Text-Code verwenden';
-    } else {
-      $('hostText2').hidden = !t; $('hostVideo').hidden = true;
-      $('hostToText2').textContent = t ? 'Stattdessen Kamera verwenden' : 'Stattdessen Text einfügen';
-      if (!t) hostScan();
+      $('hostText1').hidden = !wiz.text1; $('hostToText1').textContent = wiz.text1 ? 'Mit Kamera scannen' : 'Ohne Kamera: Text-Code einfügen';
+      if (!wiz.text1) startScan($('hostVideo'), 'environment', 'pairHost', (code) => { unpack(code, 'offer'); hostUseOffer(code); }, (msg) => { wiz.text1 = true; hostShow(1); hostStatus(msg); });
+    } else if (step === 2) {
+      $('hostText2').hidden = !wiz.text2; $('hostQr').hidden = wiz.text2; $('hostToText2').textContent = wiz.text2 ? 'QR-Code zeigen' : 'Ohne Kamera: Text-Code zeigen';
+      busyOn('pairHost', 'Verbindet von selbst, sobald das Tablet den Code gelesen hat.');
     }
   }
-  const hostStep2Open = () => $('pairHost').open && wiz.host.step === 2 && !wiz.host.text[2];
-  function hostScan() { // Standardweg: Kamera startet von selbst; ohne Kamera geht es automatisch mit Text weiter
-    startScan($('hostVideo'), (code) => { $('answerInput').value = code; hostUseAnswer(code, true); },
-      (msg) => { wiz.host.text[2] = true; hostShow(2); $('pairHostStatus').textContent = msg; }, 'pairHost');
-  }
-  async function openPairHost() {
-    $('offerText').value = ''; $('answerInput').value = ''; offerQrOk = false; $('pairHostStatus').textContent = '';
-    wiz.host.text = { 1: false, 2: false }; stopScan(); clearTimeout(pairTimer); clearTimeout(retryTimer);
-    busyOn('pairHost', 'Code wird erzeugt …', 'newOffer'); $('hostNext').disabled = true;
-    hostShow(1);
+  function openPairHost(code) {
+    $('offerInput').value = ''; $('answerText').value = ''; $('hostIconText').hidden = true; wiz.text1 = wiz.text2 = false;
     if (!$('pairHost').open) $('pairHost').showModal();
-    try {
-      const code = await hostNewOffer();
-      $('offerText').value = code; drawQR($('offerQr'), code); offerQrOk = !$('offerQr').hidden;
-      if (!offerQrOk) wiz.host.text[1] = true; // QR zu groß: Text-Code zeigen
-      hostShow(1); $('hostNext').disabled = false;
-      busyOff('pairHost'); $('pairHostStatus').textContent = offerQrOk ? '' : 'QR-Code zu groß für dieses Gerät – bitte den Text-Code verwenden.';
-    } catch (e) { busyOff('pairHost'); $('pairHostStatus').textContent = 'Fehler: ' + e.message; }
+    if (typeof code === 'string') hostUseOffer(code); else hostShow(1);
   }
-  async function hostUseAnswer(text, fromQr) {
-    busyOn('pairHost', fromQr ? '✓ QR-Code erkannt …' : 'Antwort wird verarbeitet …', fromQr ? null : 'applyAnswer');
+  let hostRun = 0;
+  async function hostUseOffer(text, quiet) { // quiet: Code nur auffrischen, ohne Zwischenansicht
+    const run = ++hostRun, t0 = Date.now(), stale = () => run !== hostRun || !$('pairHost').open;
+    if (!quiet) hostShow('read');
+    busyOn('pairHost', 'Code wird erzeugt …');
     try {
-      await hostApplyAnswer(text); busyOff('pairHost'); busyOn('pairHost', 'Verbinde … (kann einige Sekunden dauern)');
-      clearTimeout(pairTimer); pairTimer = setTimeout(() => {
-        busyOff('pairHost'); $('pairHostStatus').textContent = 'Keine Verbindung zustande gekommen (20 s). Bitte „Zurück zum Code“ und erneut versuchen.';
-        retryScan(hostStep2Open, hostScan);
-      }, 20000);
-    } catch (e) { busyOff('pairHost'); $('pairHostStatus').textContent = 'Fehler: ' + e.message; retryScan(hostStep2Open, hostScan); }
+      const code = await hostAccept(text);
+      if (!quiet) await new Promise((r) => setTimeout(r, Math.max(0, 1200 - (Date.now() - t0)))); // kurz bestätigen, damit der nächste Code nicht mit dem gescannten verwechselt wird
+      if (stale()) return;
+      $('answerText').value = code; if (!drawQR($('hostQr'), code)) wiz.text2 = true;
+      hostShow(2);
+    } catch (e) { if (stale()) return; dropPending(); wiz.text1 = true; hostShow(1); hostStatus(e.message); }
+  }
+  function hostDone(label) {
+    hostRun++; hostShow('done'); $('hostDoneTitle').textContent = `✓ ${label} ist verbunden`; $('hostIcon').hidden = isStandalone();
   }
 
-  function dispShow(step) {
-    if (step !== 2) clearTimeout(revealTimer); // Anzeige: 1 = Code der Steuerung einlesen, 2 = „gelesen“-Zwischenschritt, 3 = Antwort-Code zeigen (erst auf Knopfdruck, damit man ihn nicht mit dem alten verwechselt)
-    wiz.disp.step = step; stopScan(); clearTimeout(retryTimer);
-    $('dispStep1').hidden = step !== 1; $('dispWait').hidden = step !== 2; $('answerBox').hidden = step !== 3;
-    dots('disp', step === 3 ? 2 : 1, step === 2 ? ' ✓' : '');
-    if (step === 1) {
-      const t = wiz.disp.text[1];
-      $('dispText1').hidden = !t; $('dispVideo').hidden = true;
-      $('dispToText1').textContent = t ? 'Stattdessen Kamera verwenden' : 'Stattdessen Text-Code einfügen';
-      if (!t) dispScan();
-    } else if (step === 3) {
-      const t = wiz.disp.text[2];
-      $('dispText2').hidden = !t; $('answerQr').hidden = t || !answerQrOk;
-      $('dispToText2').textContent = t ? 'Stattdessen QR-Code zeigen' : 'Stattdessen Text-Code anzeigen';
-    }
+  const disp = { text: false, facing: LS.get('cam', 'user') === 'environment' ? 'environment' : 'user' }; // Standard: Frontkamera, das Tablet kann stehen bleiben
+  const dispStatus = (t) => { $('pairDispStatus').textContent = t; };
+  let dispRun = 0;
+  function dispLayout() {
+    $('dispText1').hidden = $('dispText2').hidden = !disp.text; $('dispQr').hidden = disp.text || !$('offerText').value; $('dispFlip').hidden = disp.text;
+    $('dispToText').textContent = disp.text ? 'Mit Kamera und QR-Code verbinden' : 'Ohne Kamera: Text-Codes verwenden';
   }
-  let revealTimer = null; const REVEAL_MS = 3000;
-  const dispStep1Open = () => $('pairDisplay').open && wiz.disp.step === 1 && !wiz.disp.text[1];
-  function dispScan() {
-    startScan($('dispVideo'), (code) => { $('scanInput').value = code; displayUseOffer(code, true); },
-      (msg) => { wiz.disp.text[1] = true; dispShow(1); $('pairDispStatus').textContent = msg; }, 'pairDisplay');
-  }
-  function openPairDisplay() {
-    $('scanInput').value = ''; $('answerText').value = ''; $('pairDispStatus').textContent = ''; answerQrOk = false;
-    wiz.disp.text = { 1: false, 2: false }; stopScan(); busyOff('pairDisplay'); clearTimeout(retryTimer);
+  const dispScan = () => startScan($('dispVideo'), disp.facing, 'pairDisplay', (code) => { checkAnswer(code); dispUseAnswer(code); }, (msg) => { disp.text = true; dispLayout(); dispStatus(msg); });
+  async function openPairDisplay(note) {
+    const run = ++dispRun, msg = typeof note === 'string' ? note : '';
+    clearTimeout(pairTimer); $('offerText').value = ''; $('answerInput').value = '';
+    if (!msg) disp.text = false;
     if (!$('pairDisplay').open) $('pairDisplay').showModal();
-    dispShow(1);
-  }
-  async function displayUseOffer(text, fromQr) {
-    busyOn('pairDisplay', fromQr ? '✓ QR-Code erkannt …' : 'Code wird verarbeitet …', fromQr ? null : 'applyOffer');
+    dispLayout();
+    if (!disp.text) await dispScan(); // Kamera zuerst: mit Erlaubnis geben Browser die echte lokale Adresse frei, das verbindet zuverlässiger
+    if (run !== dispRun || !$('pairDisplay').open) return;
     try {
-      const code = await displayAcceptOffer(text);
-      $('answerText').value = code; drawQR($('answerQr'), code); answerQrOk = !$('answerQr').hidden; wiz.disp.text[2] = !answerQrOk;
-      busyOff('pairDisplay'); dispShow(2); $('pairDispStatus').textContent = ''; // erst „gelesen“ melden; der nächste Code erscheint nach kurzer Pause (ein Tap weniger), nicht sofort
-      clearTimeout(revealTimer); revealTimer = setTimeout(() => { if ($('pairDisplay').open && wiz.disp.step === 2) { dispShow(3); busyOn('pairDisplay', 'Bitte warten – warte auf das Handy …'); } }, REVEAL_MS);
-    } catch (e) { busyOff('pairDisplay'); $('pairDispStatus').textContent = 'Fehler: ' + e.message; retryScan(dispStep1Open, dispScan); }
+      const code = await displayNewOffer();
+      if (!code || run !== dispRun || !$('pairDisplay').open) return;
+      const url = installUrl() + '#k=' + code;
+      $('offerText').value = url; if (!drawQR($('dispQr'), url)) disp.text = true;
+      dispLayout(); if (msg) dispStatus(msg);
+    } catch (e) { if (run === dispRun) { stopScan(); busyOff('pairDisplay'); dispStatus(e.message); } }
+  }
+  async function dispUseAnswer(text) {
+    const run = dispRun;
+    try {
+      await displayApplyAnswer(text);
+      if (run !== dispRun || connected) return;
+      stopScan(); busyOn('pairDisplay', '✓ Code gelesen. Verbindung wird aufgebaut …');
+      clearTimeout(pairTimer); pairTimer = setTimeout(() => {
+        if (run === dispRun && $('pairDisplay').open && !connected) openPairDisplay('Keine Verbindung. Sind beide Geräte im selben WLAN? Dann am Handy „Tablet-Code neu scannen“ tippen.');
+      }, 15000);
+    } catch (e) {
+      if (run !== dispRun) return;
+      if (!disp.text) await dispScan();
+      if (run === dispRun) dispStatus(e.message);
+    }
   }
   async function copy(text, statusEl) {
     try { await navigator.clipboard.writeText(text); statusEl.textContent = 'Kopiert.'; }
     catch { statusEl.textContent = 'Kopieren nicht möglich – Text lange drücken und „Kopieren“ wählen.'; }
   }
 
-  // ---- Einrichtung vom Anzeigegerät: QR installiert die App als Steuerung auf dem Handy ----
+  // ---- Adresse der App für den QR-Code am Tablet ----
   const PAGES_URL = 'https://wolfganglauer.github.io/Shotclock/'; // Rückfall, wenn die App aus einer Datei (file://) läuft
   function installUrl() {
     const base = /^https?:$/.test(location.protocol) ? location.origin + location.pathname.replace(/[^/]*$/, '') : PAGES_URL;
-    return base + '#steuerung';
+    return base;
   }
-  let installGo = false, installFrom = '';
-  function openInstall(from) {
-    installGo = false; installFrom = from || ''; const url = installUrl();
-    $('installUrl').textContent = url.replace(/#steuerung$/, ''); drawQR($('installQr'), url);
-    if (!$('installDlg').open) $('installDlg').showModal();
-  }
-  $('installDlg').addEventListener('close', () => {
-    if (installGo || $('setup').hidden || installFrom === 'launch') return; // beim App-Start: „Schließen“ lässt die Rollenwahl stehen, nichts wird gestartet
-    if (role === 'display') startHost(); // Abbruch: dieses Gerät arbeitet allein als Steuerung und Anzeige
-    toast('Dieses Gerät arbeitet allein als Steuerung.');
-  });
   function privacyOpen() { $('wipeBtn').textContent = 'Gespeicherte Daten löschen'; $('privacyDlg').showModal(); }
   function wipe() {
     if ($('wipeBtn').dataset.sure !== '1') { $('wipeBtn').dataset.sure = '1'; $('wipeBtn').textContent = 'Wirklich löschen? Nochmal tippen'; return; }
@@ -13423,43 +13433,40 @@ return module.exports;})();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') requestWake(); });
 
   // ---- Ereignisse ----
-  $('roleDisplay').onclick = () => { setRole('display'); if (!SERVER_MODE) openInstall(); }; // ein Klick: QR zur Handy-Einrichtung
-  $('installNext').onclick = () => { installGo = true; $('installDlg').close(); openPairDisplay(); };
-  $('installSolo').onclick = () => { installFrom = 'solo'; $('installDlg').close(); };
-  $('closeInstall').onclick = () => $('installDlg').close();
-  $('installPriv').onclick = privacyOpen; $('privacyBtn').onclick = privacyOpen; $('privacyLink').onclick = privacyOpen;
+  $('roleDisplay').onclick = () => chooseRole('display');
+  $('roleControl').onclick = () => chooseRole('control');
+  $('privacyBtn').onclick = privacyOpen; $('dispPriv').onclick = privacyOpen; $('privacyLink').onclick = privacyOpen;
   $('closePrivacy').onclick = () => $('privacyDlg').close();
   $('wipeBtn').onclick = wipe;
   $('privacyDlg').addEventListener('close', () => { delete $('wipeBtn').dataset.sure; });
-  $('roleControl').onclick = () => setRole('control');
-  $('connectBtn').onclick = doConnect;
-  $('soundBtn').onclick = unlockAudio;
+  $('soundBtn').onclick = unlockAudio; $('soundHint').onclick = unlockAudio;
+  $('nameInput').onchange = () => LS.set('name', $('nameInput').value.trim());
   $('settingsBtn').onclick = () => { render(); $('settings').showModal(); };
   $('soloBtn').onclick = () => send({ t: 'cmd', c: 'solo' });
-  $('soloHereBtn').onclick = () => { LS.set('role', 'control'); setRole('control'); startHost(); toast('Dieses Gerät arbeitet allein als Steuerung.'); };
+  const soloHere = () => { $('pairDisplay').close(); startHost(false); toast('Dieses Gerät zeigt und steuert die Uhr allein.'); }; // nur für jetzt: beim nächsten Start erscheint wieder der Code
+  $('soloHereBtn').onclick = soloHere; $('dispSolo').onclick = soloHere;
   $('closeSettings').onclick = () => $('settings').close();
   $('leaveBtn').onclick = () => { $('settings').close(); showSetup(); };
-  $('pairBtn').onclick = openPairHost;
-  $('newOffer').onclick = openPairHost;
-  $('copyOffer').onclick = () => copy($('offerText').value, $('pairHostStatus'));
-  $('applyAnswer').onclick = () => hostUseAnswer($('answerInput').value, false);
-  $('hostNext').onclick = () => hostShow(2);
-  $('hostBack').onclick = () => hostShow(1);
-  $('hostToText1').onclick = () => { wiz.host.text[1] = !wiz.host.text[1]; hostShow(1); };
-  $('hostToText2').onclick = () => { wiz.host.text[2] = !wiz.host.text[2]; hostShow(2); };
-  $('closePairHost').onclick = () => $('pairHost').close();
-  $('rePairBtn').onclick = openPairDisplay;
-  $('applyOffer').onclick = () => displayUseOffer($('scanInput').value, false);
-  $('copyAnswer').onclick = () => copy($('answerText').value, $('pairDispStatus'));
-  $('dispToText1').onclick = () => { wiz.disp.text[1] = !wiz.disp.text[1]; dispShow(1); };
-  $('dispToText2').onclick = () => { wiz.disp.text[2] = !wiz.disp.text[2]; dispShow(2); };
-  $('dispBack0').onclick = () => { clearTimeout(revealTimer); closeDisplayLink(); busyOff('pairDisplay'); $('pairDispStatus').textContent = ''; wiz.disp.text[1] = false; dispShow(1); };
-  $('dispBack').onclick = () => { clearTimeout(revealTimer); busyOff('pairDisplay'); $('pairDispStatus').textContent = ''; wiz.disp.text[1] = false; dispShow(1); };
+  $('pairBtn').onclick = () => openPairHost();
+  $('applyOffer').onclick = () => { try { unpack($('offerInput').value, 'offer'); hostUseOffer($('offerInput').value); } catch (e) { hostStatus(e.message); } };
+  $('copyAnswer').onclick = () => copy($('answerText').value, $('pairHostStatus'));
+  $('hostToText1').onclick = () => { wiz.text1 = !wiz.text1; hostShow(1); };
+  $('hostToText2').onclick = () => { wiz.text2 = !wiz.text2; hostShow(2); };
+  $('hostBack').onclick = () => { hostRun++; dropPending(); wiz.text1 = false; hostShow(1); };
+  $('hostMore').onclick = () => openPairHost();
+  $('hostFinish').onclick = $('closePairHost').onclick = () => $('pairHost').close();
+  $('hostIcon').onclick = () => { $('hostIconText').textContent = iconSteps() + ' Das Symbol startet eine eigene Uhr: Danach dort „＋ Anzeige“ tippen und die Tablets einmal neu verbinden.'; $('hostIconText').hidden = !$('hostIconText').hidden; };
+  $('hostTakeOver').onclick = () => { const code = pendingCode; startHost(); openPairHost(code); };
+  $('rePairBtn').onclick = () => openPairDisplay();
+  $('copyOffer').onclick = () => copy($('offerText').value, $('pairDispStatus'));
+  $('applyAnswer').onclick = () => dispUseAnswer($('answerInput').value);
+  $('dispToText').onclick = () => { disp.text = !disp.text; stopScan(); busyOff('pairDisplay'); dispStatus(''); dispLayout(); if (!disp.text) dispScan(); };
+  $('dispFlip').onclick = () => { disp.facing = disp.facing === 'user' ? 'environment' : 'user'; LS.set('cam', disp.facing); dispScan(); };
   $('closePairDisplay').onclick = () => $('pairDisplay').close();
   if (typeof ResizeObserver === 'function') new ResizeObserver(() => fitClock()).observe($('clock'));
   addEventListener('resize', () => fitClock());
-  $('pairHost').addEventListener('close', () => { if (!autoClosing) { guided = false; clearTimeout(nextTimer); } autoClosing = false; });
-  for (const id of ['pairHost', 'pairDisplay']) $(id).addEventListener('close', () => { stopScan(); clearTimeout(pairTimer); clearTimeout(retryTimer); busyOff('pairHost'); busyOff('pairDisplay'); if (!$('setup').hidden) showMain(); });
+  $('pairHost').addEventListener('close', () => { hostRun++; stopScan(); busyOff('pairHost'); dropPending(); if (!room) showSetup(); });
+  $('pairDisplay').addEventListener('close', () => { dispRun++; stopScan(); clearTimeout(pairTimer); busyOff('pairDisplay'); if (!connected) closeDisplayLink(); });
   $('alarmSec').onchange = () => {
     const v = parseInt($('alarmSec').value, 10);
     if (!Number.isInteger(v) || v < 1 || v > 30) { toast('Alarmdauer: 1–30 Sekunden.'); $('alarmSec').value = S ? S.alarmSec : cfg.alarmSec; return; }
@@ -13478,22 +13485,34 @@ return module.exports;})();
   // ---- Start ----
   $('osInfo').textContent = `Erkanntes System: ${OS}${isStandalone() ? ' (App-Modus)' : ''} · Modus: ${SERVER_MODE ? 'Server (lokal)' : 'Direkt ohne Server'}`;
   $('installHint').textContent = installHintText();
-  if (!role) role = Math.min(screen.width, screen.height) >= 600 ? 'display' : 'control'; // Vorschlag nach Bildschirmgröße
-  setRole(role);
-  $('nameInput').value = LS.get('name', '') || `${OS}-${role === 'display' ? 'Anzeige' : 'Steuerung'}`;
-  $('alarmLocal').checked = cfg.alarmLocal; $('volume').value = cfg.volume;
+  $('nameInput').value = ownName();
+    $('alarmLocal').checked = cfg.alarmLocal; $('volume').value = cfg.volume;
   updateSound();
   setInterval(tick, 50);
   setInterval(() => { // Zeitabgleich, Lebenszeichen, Watchdog (totes Netz bemerken)
     if (SERVER_MODE && connected && Date.now() - lastRx > 7000) dropWs();
     else if (role === 'display' && connected && Date.now() - lastRx > 7000) { closeDisplayLink(); linkLost(); }
     else if (connected) sendPing();
+    if (room && devices.some((d) => d.role === 'display')) LS.set('beat', Date.now()); // Merker: auf diesem Handy läuft bereits eine Uhr mit Anzeigen
   }, 2000);
-  if (!SERVER_MODE && location.hash === '#steuerung') { // vom QR des Anzeigegeräts: als Steuerung starten und Anzeigen nacheinander verbinden
+  addEventListener('pagehide', () => { if (room && devices.some((d) => d.role === 'display')) LS.del('beat'); });
+  let pendingCode = '';
+  function openFromLink() { // vom QR-Code des Tablets: dieses Gerät ist die Steuerung, der Tablet-Code steht hinter „#k=“
+    const h = location.hash; if (SERVER_MODE || !/^#(k=|steuerung$)/.test(h)) return false;
     try { history.replaceState(null, '', location.pathname + location.search); } catch { /* egal */ }
-    guided = true; setRole('control'); startHost(); openPairHost();
-  } else if (LS.get('autostart', '') === '1') { if (SERVER_MODE) startWs(); else if (role === 'control') startHost(); } // beim Öffnen von selbst verbinden
-  else if (!SERVER_MODE && role === 'display') openInstall('launch'); // Tablet beim App-Start: gleich der QR, mit dem man die App auf dem Handy installiert
+    pendingCode = h.startsWith('#k=') ? h.slice(3) : undefined;
+    if (!room && Date.now() - Number(LS.get('beat', '0')) < 120000) { role = 'control'; $('pairHost').showModal(); hostShow('other'); return true; } // sonst liefen zwei Uhren nebeneinander
+    if (!room) startHost();
+    openPairHost(pendingCode); return true;
+  }
+  addEventListener('hashchange', openFromLink);
+  const savedRole = role, auto = LS.get('autostart', '') === '1';
+  if (!role) role = OS !== 'Desktop' && Math.min(screen.width, screen.height) >= 600 ? 'display' : ''; // Tablet beim ersten Start: gleich der Code fürs Handy
+  if (!openFromLink()) {
+    if (SERVER_MODE) { if (auto && savedRole) startWs(); }
+    else if (role === 'display' && (auto || OS !== 'Desktop')) startDisplay();
+    else if (role === 'control' && auto) startHost();
+  }
 
   window.shotclock = {
     state: () => S, offset: () => offset, alarmLog, remaining: remainingMs, ready: () => ready, devices: () => devices, osName: OS,
