@@ -42,6 +42,7 @@ const errors = [];
   const text = (p, s) => p.locator(s).textContent();
   const shot = async (p, n) => { if (shots) await p.screenshot({ path: path.join(shots, n + '.png') }); };
   const show = async (from, to, sel) => { const b = await from.locator(sel).screenshot(); await to.evaluate((u) => window.__feed(u), 'data:image/png;base64,' + b.toString('base64')); };
+  const toClock = async (p) => { for (const b of ['#hostNext', '#hostFinish', '#hostIconDone']) if (await seen(p, b)) await p.click(b); }; // restliche Startschritte bestätigen
   const ready = (p, timeout = 9000) => p.waitForFunction(() => window.shotclock.ready(), null, { timeout }).then(() => true, () => false);
   // Kamera-App des Handys: QR vom Bildschirm lesen und die enthaltene Adresse öffnen
   const cameraApp = async (tablet, c) => {
@@ -77,7 +78,6 @@ const errors = [];
   check(await wait(t1, '#soundHint', 2000), 'Tablet ohne Tipp: Hinweis „Ton ist aus“'); await shot(t1, '3-tablet-ton');
   await t1.click('#soundHint'); await t1.waitForTimeout(300); check(!(await seen(t1, '#soundHint')), 'Knopf: Ton einschalten');
   await shot(h, '3-handy-fertig');
-  await h.click('#hostIcon'); check(/eigene Uhr/.test(await text(h, '#hostIconText')) && await seen(h, '#hostIconText'), 'Knopf: App-Symbol erklärt die Folge');
 
   // ---- 2. Weitere Tablets, falsche und alte Codes ----
   const t2 = await open(await context('tablet')); await wait(t2, '#dispQr');
@@ -106,7 +106,7 @@ const errors = [];
   await h.click('#hostToText2'); check(await seen(h, '#hostQr'), 'Knopf: zurück zum QR am Handy');
   await show(h, t2, '#hostQr');
   check(await wait(h, '#hostDone') && /Anzeige 2/.test(await text(h, '#hostDoneTitle')), 'Zweites Tablet ist Anzeige 2');
-  await h.click('#hostFinish'); check(!(await seen(h, '#pairHost')) && /2 Anzeigen/.test(await text(h, '#connInfo')), 'Knopf: Fertig führt zur Uhr mit 2 Anzeigen');
+  await toClock(h); check(!(await seen(h, '#pairHost')) && /2 Anzeigen/.test(await text(h, '#connInfo')), 'Knopf: Fertig führt zur Uhr mit 2 Anzeigen');
   await h.click('#startBtn'); await t2.waitForTimeout(700);
   const st = await Promise.all([t1, t2, h].map((p) => p.evaluate(() => [shotclock.state().status, shotclock.remaining()])));
   check(st.every((x) => x[0] === 'running') && Math.max(...st.map((x) => x[1])) - Math.min(...st.map((x) => x[1])) < 150, 'START läuft auf allen drei Geräten gleich');
@@ -122,7 +122,7 @@ const errors = [];
   await h.evaluate(() => __feed('')); await h.click('#pairBtn'); await wait(h, '#hostVideo');
   await show(t1, h, '#dispQr'); await wait(h, '#hostQr'); await show(h, t1, '#hostQr');
   check(await wait(h, '#hostDone') && /Anzeige 1/.test(await text(h, '#hostDoneTitle')), 'Neu verbundenes Tablet behält Nummer 1');
-  await h.click('#hostFinish');
+  await toClock(h);
 
   // ---- 4. Zweite Uhr auf demselben Handy verhindern ----
   await h.waitForTimeout(2200);
@@ -156,21 +156,21 @@ const errors = [];
   await t4.waitForFunction(() => document.getElementById('offerText').value);
   await h4.fill('#offerInput', await t4.inputValue('#offerText')); await h4.click('#applyOffer'); await wait(h4, '#hostQr');
   await t4.fill('#answerInput', await h4.inputValue('#answerText')); await t4.click('#applyAnswer');
-  check(await wait(h4, '#hostDone') && await ready(t4), 'Verbindung nur per Text'); await h4.click('#hostFinish');
+  check(await wait(h4, '#hostDone') && await ready(t4), 'Verbindung nur per Text'); await toClock(h4);
   await t4.click('#settingsBtn'); await t4.fill('#nameInput', 'Korb links'); await t4.click('#closeSettings');
   await t4.reload(); await t4.waitForFunction(() => document.getElementById('offerText').value);
   await h4.click('#pairBtn'); await h4.fill('#offerInput', await t4.inputValue('#offerText')); await h4.click('#applyOffer'); await wait(h4, '#hostQr');
   await t4.fill('#answerInput', await h4.inputValue('#answerText')); await t4.click('#applyAnswer'); await wait(h4, '#hostDone'); await ready(t4);
   check((await text(t4, '#roleLabel')) === 'Anzeige 1 Korb links', 'Zusatzname erscheint neben der Nummer');
-  const t5 = await open(await context('tablet')); await wait(t5, '#dispQr'); await t5.click('#dispSolo');
+  const t5 = await open(await context('tablet')); await wait(t5, '#dispQr'); await t5.click('#dispSolo'); await toClock(t5);
   check(await seen(t5, '#startBtn') && await t5.locator('#startBtn').isEnabled(), 'Knopf: Tablet allein nutzen');
   await t5.reload(); check(await wait(t5, '#dispQr'), 'Einzelbetrieb gilt nur bis zum nächsten Start');
-  await t5.click('#closePairDisplay'); await t5.click('#soloHereBtn'); check(await seen(t5, '#startBtn'), 'Knopf: Dieses Gerät allein nutzen (Hauptansicht)');
+  await t5.click('#closePairDisplay'); await t5.click('#soloHereBtn'); await toClock(t5); check(await seen(t5, '#startBtn'), 'Knopf: Dieses Gerät allein nutzen (Hauptansicht)');
   await t5.click('#settingsBtn'); await t5.click('#leaveBtn'); check(await seen(t5, '#roleDisplay'), 'Knopf: Beenden führt zur Startseite');
   await t5.click('#roleDisplay'); check(await wait(t5, '#dispQr'), 'Knopf: Uhr anzeigen startet mit einem Tipp');
-  const h5 = await open(await context('phone')); await h5.click('#roleControl'); await wait(h5, '#hostVideo'); await h5.click('#closePairHost');
+  const h5 = await open(await context('phone')); await h5.click('#roleControl'); await wait(h5, '#hostVideo'); await h5.click('#closePairHost'); await toClock(h5);
   check(await h5.locator('#startBtn').isEnabled(), 'Knopf: Ohne Tablet weiter, Uhr ist bedienbar');
-  await h5.reload(); check(await seen(h5, '#startBtn') && !(await seen(h5, '#pairHost')), 'Handy nach Neustart: direkt zur Uhr');
+  await h5.reload(); check(await wait(h5, '#hostVideo'), 'Handy nach Neustart: geführter Start beginnt von selbst'); await h5.click('#closePairHost'); await toClock(h5);
 
   await h5.click('#settingsBtn'); await h5.click('#privacyBtn'); await h5.click('#wipeBtn'); await h5.click('#wipeBtn'); check(await wait(h5, '#roleControl'), 'Knopf: Gespeicherte Daten löschen führt zur Startseite');
 
