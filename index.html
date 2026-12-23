@@ -102,7 +102,7 @@ video.mirror{transform:scaleX(-1)}
 .panel h2{font-size:clamp(1.2rem,4.6vw,1.7rem);line-height:1.2;margin:.3em 0 .4em}
 @media (orientation:landscape) and (min-width:700px){#pairDisplay{width:min(94vw,1000px)}.duo{display:grid;grid-template-columns:1fr 1fr;gap:28px}#dispQr{width:min(100%,54vh)}#dispVideo{max-height:32vh}#pairDisplay .links button{flex-basis:100%;min-height:44px;padding:.3em}#pairDisplay .links{gap:0}.panel h2{font-size:clamp(1.2rem,2.3vw,1.8rem)}}
 .links{display:flex;flex-wrap:wrap;gap:4px}.links button{flex:1 1 220px;min-height:52px}
-#soundHint{margin:0 12px 12px;min-height:64px}
+#soundHint,#volHint{margin:0 12px 12px;min-height:64px}
 .btns.stick{position:sticky;bottom:0;z-index:2;background:var(--card);padding:10px 0 2px;border-top:1px solid var(--line)}
 </style>
 </head>
@@ -131,6 +131,7 @@ video.mirror{transform:scaleX(-1)}
   <div id="toast" role="status"></div>
   <div class="btns" style="padding:0 12px 12px"><button id="rePairBtn" class="primary" type="button" hidden>Mit Handy verbinden</button><button id="soloHereBtn" type="button" hidden>Dieses Gerät allein nutzen</button><button id="soloBtn" type="button" hidden>Ohne Anzeigen weiter</button></div>
   <button id="soundHint" class="primary" type="button" hidden>🔇 Ton ist aus. Hier tippen zum Einschalten</button>
+  <button id="volHint" class="primary" type="button" hidden>🔊 Lautstärketasten dieses Tablets auf laut stellen, dann hier tippen zum Testen</button>
   <div id="controls" hidden>
     <button id="startBtn" type="button">START</button>
     <button id="stopBtn" type="button">STOPP</button>
@@ -145,8 +146,9 @@ video.mirror{transform:scaleX(-1)}
   <input id="alarmSec" type="number" min="1" max="30" step="1" inputmode="numeric">
   <p id="alarmSecNote" style="color:var(--mut);font-size:.85rem;margin:.3em 0"></p>
   <div class="chk"><input id="alarmLocal" type="checkbox"><label for="alarmLocal" style="margin:0;color:var(--fg)">Alarm auf diesem Gerät abspielen</label></div>
-  <label for="volume">Lautstärke dieses Geräts</label>
+  <label for="volume" id="volumeLabel">Lautstärke für alle Geräte</label>
   <input id="volume" type="range" min="0.05" max="1" step="0.05" style="width:100%">
+  <p id="volumeNote" style="color:var(--mut);font-size:.85rem;margin:.3em 0"></p>
   <div class="btns"><button id="testAlarm" type="button">Alarm testen (1 s)</button></div>
   <label for="nameInput">Zusatzname dieses Geräts, z. B. „Korb links“ (freiwillig, gilt ab der nächsten Verbindung)</label>
   <input id="nameInput" type="text" maxlength="12" autocomplete="off">
@@ -210,7 +212,9 @@ video.mirror{transform:scaleX(-1)}
   </section>
   <section id="hostDone" class="pstep" hidden>
     <h2 class="who ok" id="hostDoneTitle">✓ Anzeige 1 ist verbunden</h2>
-    <button id="hostFinish" class="primary" type="button">Fertig, zur Uhr</button>
+    <div class="whoanz"><b>🔊 Jetzt Lautstärke prüfen</b><span>Am Tablet mit den Lautstärketasten auf laut stellen und Stummschaltung ausschalten.</span></div>
+    <button id="hostTest" type="button">Testton auf allen Geräten</button>
+    <button id="hostFinish" class="primary" type="button">Tablet ist laut, zur Uhr</button>
     <button id="hostMore" type="button">Weiteres Tablet verbinden</button>
     <button id="hostIcon" class="linkbtn" type="button">Freiwillig: App-Symbol auf dem Handy anlegen</button>
     <p id="hostIconText" class="priv" hidden></p>
@@ -257,6 +261,7 @@ const ROOM_RE = /^[A-Z0-9]{4,8}$/;
 const ALARM_MIN = 1;
 const ALARM_MAX = 30;
 const MAX_CLIENTS = 12;
+const volumeOk = (v) => Number.isFinite(v) && v >= 0.05 && v <= 1;
 const ROLES = new Set(['display', 'control']);
 
 class Room {
@@ -275,7 +280,7 @@ class Room {
   }
 
   initialState() {
-    return { status: 'idle', remainingMs: this.shotMs, refTime: 0, expiredAt: 0, cycle: 0, alarmSec: 3 };
+    return { status: 'idle', remainingMs: this.shotMs, refTime: 0, expiredAt: 0, cycle: 0, alarmSec: 3, volume: 0.8 };
   }
 
   has(role) {
@@ -292,7 +297,7 @@ class Room {
     return s.status === 'running' ? Math.max(0, s.remainingMs - (this.now() - s.refTime)) : s.remainingMs;
   }
 
-  join(id, { role, name = '', os = '', alarmSec }, send, close) {
+  join(id, { role, name = '', os = '', alarmSec, volume }, send, close) {
     if (!ROLES.has(role)) return { ok: false, code: 'bad_role' };
     const old = this.clients.get(id);
     if (!old && this.clients.size >= MAX_CLIENTS) return { ok: false, code: 'room_full' };
@@ -303,6 +308,7 @@ class Room {
     if (firstControl && Number.isInteger(alarmSec) && alarmSec >= ALARM_MIN && alarmSec <= ALARM_MAX) {
       this.state.alarmSec = alarmSec;
     }
+    if (firstControl && volumeOk(volume)) this.state.volume = volume;
     this.safeSend(send, { t: 'welcome', id, now: this.now() });
     this.membershipChanged();
     return { ok: true };
@@ -387,10 +393,16 @@ class Room {
         if (this.has('display')) return err('bad_cmd');
         this.hadDisplay = false;
         break;
-      case 'config':
-        if (!Number.isInteger(m.alarmSec) || m.alarmSec < ALARM_MIN || m.alarmSec > ALARM_MAX) return err('bad_config');
-        s.alarmSec = m.alarmSec;
+      case 'config': // Alarmdauer und/oder Lautstärke, jeweils für alle Geräte
+        if (m.alarmSec === undefined && m.volume === undefined) return err('bad_config');
+        if (m.alarmSec !== undefined && (!Number.isInteger(m.alarmSec) || m.alarmSec < ALARM_MIN || m.alarmSec > ALARM_MAX)) return err('bad_config');
+        if (m.volume !== undefined && !volumeOk(m.volume)) return err('bad_config');
+        if (m.alarmSec !== undefined) s.alarmSec = m.alarmSec;
+        if (m.volume !== undefined) s.volume = m.volume;
         break;
+      case 'test': // Testton auf allen Geräten
+        for (const x of this.clients.values()) this.safeSend(x.send, { t: 'test' });
+        return;
       default:
         return err('bad_cmd');
     }
@@ -12915,6 +12927,7 @@ return module.exports;})();
     } catch { /* kein Audio verfügbar */ }
     updateSound();
   }
+  let volumeChecked = false; // die Systemlautstärke kann eine Web-App nicht lesen, darum fragt das Tablet einmal je Start
   const audioOn = () => !!ctx && ctx.state === 'running';
   function updateSound() {
     const b = $('soundBtn');
@@ -12922,9 +12935,12 @@ return module.exports;})();
     b.setAttribute('aria-label', audioOn() ? 'Ton aktiv' : 'Ton aktivieren');
     b.classList.toggle('on', !audioOn());
     $('soundHint').hidden = !(role === 'display' && connected && cfg.alarmLocal && !audioOn()); // ohne Tipp am Tablet bliebe der Alarm sonst unbemerkt stumm
+    $('volHint').hidden = !(role === 'display' && connected && cfg.alarmLocal && audioOn() && !volumeChecked);
   }
+  const volume = () => (S && S.volume) || cfg.volume; // verbunden gilt der Wert der Steuerung
   function playAlarm(sec, test) {
-    alarmLog.push({ t: Date.now(), sec, test: !!test, played: false });
+    const vol = volume();
+    alarmLog.push({ t: Date.now(), sec, vol, test: !!test, played: false });
     if (!cfg.alarmLocal && !test) return;
     if (!ctx) unlockAudio();
     if (!ctx) return;
@@ -12932,8 +12948,8 @@ return module.exports;})();
     const t0 = ctx.currentTime + 0.02, g = ctx.createGain(), o = ctx.createOscillator();
     o.type = 'square'; o.frequency.value = 440; // eintöniger Dauerton
     g.gain.setValueAtTime(0, t0);
-    g.gain.linearRampToValueAtTime(cfg.volume * 0.6, t0 + 0.01);
-    g.gain.setValueAtTime(cfg.volume * 0.6, t0 + sec - 0.02);
+    g.gain.linearRampToValueAtTime(vol * 0.6, t0 + 0.01);
+    g.gain.setValueAtTime(vol * 0.6, t0 + sec - 0.02);
     g.gain.linearRampToValueAtTime(0, t0 + sec);
     o.connect(g); g.connect(ctx.destination);
     o.start(t0); o.stop(t0 + sec);
@@ -12965,6 +12981,8 @@ return module.exports;})();
         if (serverNow() - S.expiredAt < 2000) fireAlarm(); // nur frisch abgelaufen, nicht für Spätankömmlinge
       }
       render();
+    } else if (m.t === 'test') {
+      playAlarm(1, false); // wie der echte Alarm: nur Geräte mit „Alarm auf diesem Gerät“
     } else if (m.t === 'error') {
       onError(m.code);
     }
@@ -13012,7 +13030,7 @@ return module.exports;})();
     stopAll();
     role = 'control'; if (remember) { LS.set('role', role); LS.set('autostart', '1'); }
     room = new Room({ staleMs: 7000, sweepMs: 2000 }); // Display schweigt > 7 s -> gilt als getrennt
-    room.join(deviceId, { role: 'control', name: ownName(), os: OS, alarmSec: cfg.alarmSec }, (m) => queueMicrotask(() => onMessage(m)));
+    room.join(deviceId, { role: 'control', name: ownName(), os: OS, alarmSec: cfg.alarmSec, volume: cfg.volume }, (m) => queueMicrotask(() => onMessage(m)));
     connected = true; lastRx = Date.now(); samples.length = 0;
     showMain(); startPings();
   }
@@ -13260,6 +13278,11 @@ return module.exports;})();
     $('alarmSec').disabled = !ctl || !can;
     $('alarmSecNote').textContent = ctl ? '' : 'Nur an der Steuerung änderbar.';
     if (S && document.activeElement !== $('alarmSec')) $('alarmSec').value = S.alarmSec;
+    const follows = !ctl && connected;
+    $('volume').disabled = follows; $('volume').value = volume();
+    $('volumeLabel').textContent = follows || ctl ? 'Lautstärke für alle Geräte' : 'Lautstärke';
+    $('volumeNote').textContent = (follows ? 'Nur an der Steuerung änderbar. ' : '') + 'Die Lautstärketasten des Geräts wirken zusätzlich.';
+    $('testAlarm').textContent = ctl ? 'Testton auf allen Geräten (1 s)' : 'Alarm testen (1 s)';
     const ul = $('deviceList'); ul.textContent = '';
     for (const dv of devices) {
       const li = document.createElement('li');
@@ -13485,8 +13508,10 @@ return module.exports;})();
     cfg.alarmSec = v; LS.set('alarmSec', v); send({ t: 'cmd', c: 'config', alarmSec: v });
   };
   $('alarmLocal').onchange = () => { cfg.alarmLocal = $('alarmLocal').checked; LS.set('alarmLocal', cfg.alarmLocal ? '1' : '0'); };
-  $('volume').oninput = () => { cfg.volume = Number($('volume').value); LS.set('volume', cfg.volume); };
-  $('testAlarm').onclick = () => { unlockAudio(); playAlarm(1, true); };
+  $('volume').oninput = () => { cfg.volume = Number($('volume').value); LS.set('volume', cfg.volume); if (role === 'control') send({ t: 'cmd', c: 'config', volume: cfg.volume }); };
+  const testAll = () => { unlockAudio(); if (role === 'control' && connected) { send({ t: 'cmd', c: 'test' }); toast('Testton gesendet.'); } else playAlarm(1, true); };
+  $('testAlarm').onclick = testAll; $('hostTest').onclick = testAll;
+  $('volHint').onclick = () => { volumeChecked = true; unlockAudio(); playAlarm(1, true); updateSound(); };
   $('startBtn').onclick = () => send({ t: 'cmd', c: 'start' });
   $('stopBtn').onclick = () => send({ t: 'cmd', c: 'stop' });
   $('reset24Btn').onclick = () => send({ t: 'cmd', c: 'reset', v: 24 });
