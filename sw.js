@@ -1,6 +1,6 @@
 // Service Worker: App-Shell offline verfügbar. Netz zuerst (immer mit Rückfrage beim Server, damit Updates nicht am HTTP-Cache hängen),
 // aber höchstens NET_MS warten, dann kommt der Cache: in einem Netz ohne Internet startet die App trotzdem sofort.
-const V = 'shotclock-v4';
+const V = 'shotclock-v5';
 const NET_MS = 3000;
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 

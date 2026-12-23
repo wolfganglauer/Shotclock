@@ -1,0 +1,47 @@
+// Test der PayPal-Bitte: ohne Link unsichtbar, mit Link an beiden Stellen, nichts wird vor dem Tipp geladen.
+// Start: node tests/unterstuetzen.test.js [Ordner für Bildschirmfotos]
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), shots = process.argv[2];
+let link = '';
+const server = http.createServer((q, s) => {
+  if (new URL(q.url, 'http://x').pathname !== '/') { s.statusCode = 404; s.end(); return; }
+  s.setHeader('content-type', 'text/html'); s.end(html.replace(/DONATE_URL = '[^']*'/, `DONATE_URL = '${link}'`));
+});
+let passed = 0, failed = 0; const errors = [];
+const check = (ok, name) => { if (ok) passed++; else failed++; console.log((ok ? 'ok   ' : 'FAIL ') + name); };
+
+(async () => {
+  await new Promise((r) => server.listen(0, r));
+  const base = `http://localhost:${server.address().port}/`, browser = await chromium.launch(), PAY = 'https://paypal.me/beispiel';
+  const open = async (url) => {
+    link = url; const c = await browser.newContext({ viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 }, deviceScaleFactor: 2, serviceWorkers: 'block', userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X)' });
+    const foreign = []; await c.route(/paypal/, (r) => { foreign.push(r.request()); return r.fulfill({ contentType: 'text/html', body: 'PayPal' }); });
+    const p = await c.newPage(); p.on('pageerror', (e) => errors.push(e.message)); await p.goto(base); await p.waitForFunction(() => window.shotclock); return { p, c, foreign };
+  };
+  const visible = (p) => p.locator('.donate:visible').count();
+  const toSettings = async (p) => { await p.click('#roleControl'); await p.click('#closePairHost'); await p.click('#settingsBtn'); };
+
+  const real = /DONATE_URL = '([^']*)'/.exec(html)[1];
+  check(!real || await visible((await open(real)).p) === 1, 'Eingetragener Link ist leer oder gültig');
+  for (const [url, name] of [['', 'Ohne Link'], ['https://paypal.me.example.org/x', 'Fremde Adresse'], ['http://paypal.me/x', 'Unverschlüsselte Adresse']]) {
+    const { p } = await open(url); const a = await visible(p); await toSettings(p);
+    check(a === 0 && await visible(p) === 0 && await p.locator('#startBtn').isEnabled(), `${name}: Bitte unsichtbar, Uhr bedienbar`);
+  }
+  const { p, c, foreign } = await open(PAY);
+  check(await visible(p) === 1, 'Mit Link: Bitte auf der Startseite');
+  if (shots) await p.screenshot({ path: path.join(shots, 'spende-start.png') });
+  await p.click('#privacyLink'); check(await p.locator('#donatePrivacy').isVisible(), 'Datenschutz nennt PayPal'); await p.click('#closePrivacy');
+  check(!foreign.length, 'Vor dem Tipp wird nichts von PayPal geladen');
+  const tap = async (sel) => { const [n] = await Promise.all([c.waitForEvent('page'), p.click(sel)]); await n.waitForLoadState(); const u = n.url(); await n.close(); return u; };
+  check(await tap('#setup .donate a') === PAY, 'Knopf auf der Startseite öffnet PayPal in neuem Tab');
+  await toSettings(p); check(await visible(p) === 1, 'Mit Link: Bitte in den Einstellungen');
+  await p.locator('#settings .donate').scrollIntoViewIfNeeded(); if (shots) await p.screenshot({ path: path.join(shots, 'spende-einstellungen.png') });
+  check(await tap('#settings .donate a') === PAY, 'Knopf in den Einstellungen öffnet PayPal in neuem Tab');
+  check(foreign.length === 2 && foreign.every((r) => !r.headers().referer), 'PayPal erhält keine Herkunftsadresse');
+  await p.click('#closeSettings'); check(await visible(p) === 0, 'Während der Uhr ist die Bitte nicht zu sehen');
+  await p.click('#startBtn'); await p.waitForTimeout(200); check((await p.evaluate(() => shotclock.state().status)) === 'running', 'Uhr läuft ohne Zahlung');
+  check(!errors.length, 'Keine Skriptfehler ' + errors.join(' | '));
+  console.log(`\n${passed} bestanden, ${failed} fehlgeschlagen`);
+  await browser.close(); server.close(); process.exit(failed ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

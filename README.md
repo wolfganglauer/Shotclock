@@ -16,11 +16,16 @@ Voraussetzung: Alle Geräte sind im selben WLAN. Beim ersten Öffnen braucht jed
 
 **App-Symbol (freiwillig):** Über das Browser-Menü zum Home-Bildschirm hinzufügen. Das Symbol startet eine eigene Uhr, deshalb die Tablets danach einmal darüber neu verbinden.
 
+## Unterstützung über PayPal
+
+Die App ist für alle frei. Steht in der `index.html` bei `DONATE_URL` ein PayPal-Link, bitten Startseite und Einstellungen um freiwillige Unterstützung. Ohne Link ist davon nichts zu sehen.
+
 ## Testen
 
 ```
 npm i --no-save playwright && npx playwright install chromium
 node tests/verbinden.test.js
+node tests/unterstuetzen.test.js
 ```
 
-Der Test bedient Tablets und Handys in echten Browserfenstern und liest die QR-Codes über eine nachgebildete Kamera.
+`verbinden.test.js` bedient Tablets und Handys in echten Browserfenstern und liest die QR-Codes über eine nachgebildete Kamera. `unterstuetzen.test.js` prüft die PayPal-Bitte.

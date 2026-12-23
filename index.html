@@ -89,6 +89,7 @@ button.busy::before{content:'';display:inline-block;width:1em;height:1em;border:
 .pstep button.linkbtn{min-height:56px;font-size:1.05rem}
 .btns.stick button{min-height:64px;font-size:1.1rem}
 .pstep>button{display:block;width:100%;margin-top:8px}
+.donate{border:1px solid var(--line);border-radius:14px;padding:.7em 1em;margin:1.2em 0}.donate p{margin:.2em 0 .6em}.donate a{display:flex;align-items:center;justify-content:center;min-height:56px;border:1px solid var(--acc);border-radius:14px;color:var(--acc);font-weight:700;text-decoration:none}.donate .hint{margin:.6em 0 0}
 button.linkbtn{background:none;border-color:transparent;color:var(--acc);text-decoration:underline;text-underline-offset:3px}
 #setup .role{display:block;width:100%;min-height:104px;margin-top:14px;font-size:1.5rem;font-weight:800}
 #setup .role small{display:block;font-size:1rem;font-weight:500;margin-top:.2em}
@@ -113,6 +114,7 @@ video.mirror{transform:scaleX(-1)}
   <button id="roleControl" class="role" type="button">Uhr steuern<small>Handy mit START und STOPP</small></button>
   <p id="setupError" role="alert"></p>
   <p id="installHint"></p>
+  <div class="donate" hidden><p>Shotclock ist kostenlos. Wenn sie dir hilft, kannst du die Entwicklung freiwillig unterstützen.</p><a target="_blank" rel="noopener noreferrer">Mit PayPal unterstützen</a><p class="hint">Öffnet PayPal im Browser. Alle Funktionen bleiben auch ohne Zahlung frei. Keine Spendenquittung.</p></div>
   <p><button id="privacyLink" class="linkbtn" type="button">Datenschutz: Was wird gespeichert oder geteilt?</button></p>
   <p id="osInfo"></p>
 </section>
@@ -151,6 +153,7 @@ video.mirror{transform:scaleX(-1)}
   <label>Verbundene Geräte</label>
   <ul id="deviceList"></ul>
   <p style="color:var(--mut);font-size:.85rem">Bluetooth-Lautsprecher: im Betriebssystem mit einem Gerät koppeln (Einstellungen → Bluetooth) und dort „Alarm auf diesem Gerät“ aktiv lassen.</p>
+  <div class="donate" hidden><p>Shotclock ist kostenlos. Wenn sie dir hilft, kannst du die Entwicklung freiwillig unterstützen.</p><a target="_blank" rel="noopener noreferrer">Mit PayPal unterstützen</a><p class="hint">Öffnet PayPal im Browser. Alle Funktionen bleiben auch ohne Zahlung frei. Keine Spendenquittung.</p></div>
   <div class="btns"><button id="privacyBtn" type="button">Datenschutz</button></div>
   <div class="btns"><button id="leaveBtn" type="button">Beenden</button><button id="closeSettings" class="primary" type="button">Schließen</button></div>
 </dialog>
@@ -166,6 +169,8 @@ video.mirror{transform:scaleX(-1)}
   <p>Direkt-Modus: Verbindung nur zwischen deinen Geräten (WebRTC, ohne STUN-/TURN-Server). Der Kopplungscode enthält die lokalen Netzwerkadressen der Geräte und wird nur zwischen ihnen ausgetauscht. Er steht in der App-Adresse hinter dem Zeichen „#“; diesen Teil überträgt der Browser nicht an den Webserver. Dein Betriebssystem kann dafür eine Abfrage zum Zugriff auf das lokale Netzwerk zeigen – bitte erlauben. Nach dem ersten Laden und Installieren läuft alles ohne Internet.</p>
   <h3>Erstes Laden</h3>
   <p>Die App-Dateien kommen von GitHub Pages. Dabei verarbeitet GitHub technisch bedingt die IP-Adresse deines Geräts (siehe Datenschutzhinweise von GitHub). Die App selbst sendet keine Daten dorthin.</p>
+  <div id="donatePrivacy" hidden><h3>Unterstützung über PayPal</h3>
+  <p>Erst wenn du auf „Mit PayPal unterstützen“ tippst, öffnet sich die Seite von PayPal. Dort gelten die Datenschutzhinweise von PayPal. Vorher wird nichts von PayPal geladen, und die App erfährt nicht, ob du gezahlt hast.</p></div>
   <h3>Löschen</h3>
   <p>„Gespeicherte Daten löschen“ entfernt alle Einstellungen dieser App auf diesem Gerät.</p>
   <div class="btns"><button id="wipeBtn" type="button">Gespeicherte Daten löschen</button></div>
@@ -13305,6 +13310,13 @@ return module.exports;})();
   function busyOff(key) {
     $(BUSY[key][0]).hidden = true; const b = busyBtn[key];
     if (b) { $(b).classList.remove('busy'); $(b).removeAttribute('aria-busy'); delete busyBtn[key]; }
+  }
+
+  // ---- Freiwillige Unterstützung ----
+  const DONATE_URL = 'https://www.paypal.me/wolfganglauer1'; // PayPal-Link, z. B. https://paypal.me/NAME; leer = nirgends sichtbar
+  if (/^https:\/\/((www\.)?paypal\.com|(www\.)?paypal\.me)\/\S+$/i.test(DONATE_URL)) { // nur PayPal, damit ein Tippfehler niemanden auf eine fremde Seite führt
+    for (const el of document.querySelectorAll('.donate')) { el.querySelector('a').href = DONATE_URL; el.hidden = false; }
+    $('donatePrivacy').hidden = false;
   }
 
   // ---- Setup-Bildschirm ----
