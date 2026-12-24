@@ -9,8 +9,8 @@ Voraussetzung: Alle Geräte sind im selben WLAN. Beim ersten Öffnen braucht jed
 1. **Tablet:** Adresse öffnen und die Kamera erlauben. Es erscheint ein QR-Code.
 2. **Handy:** Den Code mit der Kamera-App scannen. Die Shotclock öffnet sich und zeigt einen eigenen Code.
 3. **Handy vor die Kamera des Tablets halten.** Die Verbindung entsteht von selbst.
-4. **Weiteres Tablet verbinden** oder „Weiter: Ton prüfen“ tippen.
-5. **Ton prüfen:** Das Handy zeigt für jedes Tablet, ob dort noch etwas zu tun ist. Tablets laut stellen, Testton abspielen, bestätigen.
+4. **Ton prüfen:** Das Tablet zeigt groß in der Mitte, was zu tun ist: laut stellen und tippen. Das Handy zeigt, ob es erledigt ist.
+5. **„2. Anzeige hinzufügen?“** Bei Ja beginnt derselbe Ablauf für das nächste Tablet, bei Nein geht es zur Uhr.
 6. **Falsche Rolle:** Zeigt das Tablet keinen QR-Code, dort „Dieses Gerät ist das Tablet: QR-Code zeigen“ tippen. In den Optionen geht es auch über „Rolle wechseln“.
 
 **App-Symbol (freiwillig):** Die Anleitung dazu erscheint nur beim ersten Mal. Das Symbol ist immer die gelbe 24 im gelben Kreis. Zeigt die Vorschau einen Buchstaben, konnte das Gerät das Bild nicht laden: abbrechen, Seite neu laden, noch einmal versuchen. Ein schon angelegtes falsches Symbol löschen und neu anlegen, danach die Geräte neu verbinden.

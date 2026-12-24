@@ -68,7 +68,7 @@ const DEV = {
     }
     // nach dem Koppeln: Uhr am Tablet erst nach der Einrichtung
     await h.click('#pairBtn'); await h.click('#hostToText1'); await h.fill('#offerInput', code); await h.click('#applyOffer'); await vis(h, '#hostQr');
-    await t.click('#dispToText'); await t.fill('#answerInput', await h.inputValue('#answerText')); await t.click('#applyAnswer'); await vis(h, '#hostDone');
+    await t.click('#dispToText'); await t.fill('#answerInput', await h.inputValue('#answerText')); await t.click('#applyAnswer'); await vis(h, '#hostSound');
     check(await vis(t, '#tabSetup') && !(await seen(t, '#clock')), 'Tablet während der restlichen Einrichtung: keine 24 im Hintergrund'); await shot(t, 'r-tablet-gekoppelt');
     await h.click('#hostX'); check(await vis(t, '#clock') && !(await seen(t, '#tabSetup')), 'Einrichtung beendet: Uhr erscheint am Tablet');
     await h.click('#startBtn'); await h.click('#stopBtn'); await h.click('#reset24Btn'); await h.click('#pairBtn'); await t.waitForTimeout(400);

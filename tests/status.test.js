@@ -53,30 +53,30 @@ const check = (ok, name) => { if (ok) passed++; else failed++; console.log((ok ?
     check(await status(h, 'hostLive', 'run', /Wartet, bis das Tablet ihn gelesen hat/), 'Handy, Schritt 2: wartet auf das Tablet');
     check(await rail(h, 'hostRail') === 'fertig,läuft,offen,offen,offen', 'Handy-Leiste: Schritt 2 läuft'); await shot(h, 's2-handy');
     await feed(h, t, '#hostQr');
-    check(await status(h, 'hostLive', 'ok', /1 Tablet ist bereit/), 'Handy, Schritt 3: Verbindung steht');
-    check(await rail(h, 'hostRail') === 'fertig,fertig,fertig,offen,offen', 'Handy-Leiste: Schritte 1 bis 3 fertig'); await shot(h, 's3-handy');
-    check(await status(t, 'tabLive', 'run', /Verbunden als Anzeige 1\. Weiter geht es am Handy/) && await rail(t, 'tabRail') === 'fertig,fertig,läuft,offen', 'Tablet nach dem Koppeln: Ablauf bleibt sichtbar'); await shot(t, 's3-tablet');
-    await h.click('#hostMore'); check(await status(h, 'hostLive', 'run', /Kamera läuft/) && await status(t, 'tabLive', 'run', /verbindet ein weiteres Tablet/), 'Weiteres Tablet: beide Geräte melden es');
-    await h.click('#closePairHost');
-    check(await status(h, 'hostLive', 'run', /Wartet auf den Ton von Anzeige 1/) && await rail(h, 'hostRail') === 'fertig,fertig,fertig,läuft,offen', 'Handy, Schritt 4: nennt das Tablet, auf das es wartet'); await shot(h, 's4-handy');
-    check(await status(t, 'tabLive', 'you', /Ton ist aus/) && await rail(t, 'tabRail') === 'fertig,fertig,fertig,jetzt', 'Tablet, Schritt 4: sagt, was zu tippen ist'); await shot(t, 's4-tablet');
+    check(await status(h, 'hostLive', 'run', /Wartet auf den Ton von Anzeige 1/) && await rail(h, 'hostRail') === 'fertig,fertig,läuft,offen,offen', 'Handy, Schritt 3: nennt das Tablet, auf das es wartet'); await shot(h, 's3-handy');
+    check(await status(t, 'tabLive', 'you', /Verbunden als Anzeige 1\. Auf „Ton ist aus“/) && await rail(t, 'tabRail') === 'fertig,fertig,jetzt,offen', 'Tablet, Schritt 3: sagt, was zu tippen ist'); await shot(t, 's3-tablet');
     await t.click('#soundHint'); check(await status(t, 'tabLive', 'you', /gelben Knopf/) && await status(h, 'hostLive', 'you', /Testton abspielen/), 'Ton an: nächste Aufgabe auf beiden Geräten');
     await h.click('#hostTest'); check(await status(h, 'hostLive', 'run', /Testton läuft/, 1000) && await status(h, 'hostLive', 'you', /Testton abspielen/, 3000), 'Testton: läuft und endet');
-    await t.click('#volHint'); check(await status(t, 'tabLive', 'run', /Wartet auf das Handy/) && await status(h, 'hostLive', 'ok', /allen Tablets geprüft/), 'Ton bestätigt: beide Geräte melden es');
-    await h.click('#hostFinish'); check(await status(h, 'hostLive', 'ok', /Uhr ist bereit/) && await rail(h, 'hostRail') === 'fertig,fertig,fertig,fertig,fertig' && await status(t, 'tabLive', 'ok', /fertig eingerichtet/), 'Schritt 5: alles eingerichtet');
+    await t.click('#volHint'); check(await status(t, 'tabLive', 'run', /Anzeige 1 ist bereit/) && await status(h, 'hostLive', 'ok', /allen Tablets geprüft/), 'Ton bestätigt: beide Geräte melden es');
+    await h.click('#hostFinish'); check(await status(h, 'hostLive', 'you', /1 Anzeige ist bereit/) && await rail(h, 'hostRail') === 'fertig,fertig,fertig,jetzt,offen' && await status(t, 'tabLive', 'run', /Weiter geht es am Handy/), 'Schritt 4: Frage nach der nächsten Anzeige');
+    await t.waitForFunction(() => shotclock.state().setup === 4); check(await rail(t, 'tabRail') === 'fertig,fertig,fertig,läuft', 'Tablet, Schritt 4: Ton fertig, Handy ist dran'); await shot(h, 's4-handy');
+    await h.click('#hostMore'); check(await status(h, 'hostLive', 'run', /Kamera läuft/) && await status(t, 'tabLive', 'run', /verbindet ein weiteres Tablet/), 'Weiteres Tablet: beide Geräte melden es');
+    await h.click('#closePairHost'); check(await status(h, 'hostLive', 'ok', /Uhr ist bereit/) && await rail(h, 'hostRail') === 'fertig,fertig,fertig,fertig,fertig' && await status(t, 'tabLive', 'ok', /fertig eingerichtet/), 'Doch kein weiteres: Schritt 5, alles eingerichtet');
     await h.click('#hostIconDone'); check(await t.waitForFunction(() => document.getElementById('tabSetup').hidden, null, { timeout: 3000 }).then(() => true, () => false), 'Nach der Einrichtung verschwindet die Leiste am Tablet');
     await h.click('#startBtn'); await h.click('#pairBtn'); await t.waitForTimeout(300); check(!(await t.locator('#tabSetup').isVisible()), 'Laufende Uhr wird nie von der Leiste gestört'); await h.click('#closePairHost');
     // Tablet fällt während der Einrichtung weg
     await h.click('#stopBtn'); await h.click('#reset24Btn'); await h.click('#pairBtn'); const t2 = await open(false); const o2 = await offer(t2);
-    await h.click('#hostToText1'); await h.fill('#offerInput', o2); await h.click('#applyOffer'); await h.waitForSelector('#hostQr', { state: 'visible' }); await feed(h, t2, '#hostQr'); await h.waitForSelector('#hostDone', { state: 'visible' });
+    await h.click('#hostToText1'); await h.fill('#offerInput', o2); await h.click('#applyOffer'); await h.waitForSelector('#hostQr', { state: 'visible' }); await feed(h, t2, '#hostQr'); await h.waitForSelector('#hostSound', { state: 'visible' });
     await t2.close(); check(await status(h, 'hostLive', 'err', /Anzeige 2 getrennt/, 12000) && await h.textContent('#hostDoneTitle') === 'Anzeige 2 ist getrennt' && /hakt/.test(await rail(h, 'hostRail')), 'Tablet fällt weg: Status meldet es von selbst'); await shot(h, 's6-getrennt');
+    await h.click('#hostFinish'); check(await h.textContent('#hostAskTitle') === 'Anzeige 2 neu verbinden?' && await status(h, 'hostLive', 'err', /Anzeige 2 getrennt/), 'Danach Frage, ob es neu verbunden werden soll');
+    await h.click('#hostNext'); check(!(await h.locator('#pairHost').isVisible()), 'Knopf Nein: zur Uhr');
   };
   const faults = async () => {
     const w = await open(false, 'wartet'); check(await status(w, 'dispLive2', 'run', /Zugriff erlauben/), 'Kamera-Nachfrage offen: Status sagt, was zu tun ist');
     const n = await open(false, 'nein'); check(await status(n, 'dispLive2', 'err', /Kamera nicht verfügbar/) && await status(n, 'dispLive1', 'run', /Code bereit/), 'Kamera verweigert: Fehler am richtigen Schritt');
     const ph = await open(true, 'nein'); await ph.click('#roleControl'); await status(ph, 'hostLive', 'err', /Kamera nicht/); await ph.fill('#offerInput', 'abc'); await ph.click('#applyOffer');
     check(await status(ph, 'hostLive', 'err', /kein Shotclock-Code/) && (await rail(ph, 'hostRail')).startsWith('hakt'), 'Falscher Code: Schritt 1 zeigt „hakt“');
-    await ph.click('#closePairHost'); check(await rail(ph, 'hostRail') === 'entfällt,entfällt,entfällt,jetzt,offen', 'Ohne Tablet: übersprungene Schritte heißen „entfällt“');
+    await ph.click('#closePairHost'); check(await rail(ph, 'hostRail') === 'entfällt,entfällt,jetzt,entfällt,offen', 'Ohne Tablet: übersprungene Schritte heißen „entfällt“');
     // Handy verschwindet nach dem Scan: Rückwärtszähler läuft
     const lost = await open(true, 'nein', await offer(n)); await lost.waitForFunction(() => document.getElementById('answerText').value); const dead = await lost.inputValue('#answerText'); await lost.close();
     await n.fill('#answerInput', dead); await n.click('#applyAnswer');
