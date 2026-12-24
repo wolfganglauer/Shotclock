@@ -69,7 +69,7 @@ const errors = [];
   check(await wait(h, '#hostRead', 3000), 'Handy: „Tablet erkannt“ vor dem eigenen Code');
   check(await wait(h, '#hostQr'), 'Handy: eigener Code erscheint ohne Tipp');
   check(!(await h.evaluate(() => location.hash)), 'Handy: Kopplungscode aus der Adresszeile entfernt');
-  check(await fits(h, 'pairHost'), 'Handy: Schritt 2 ohne Scrollen sichtbar');
+  check(await fits(h, 'pairHost'), 'Handy: Schritt 2 ohne Scrollen sichtbar ' + await cut(h, 'pairHost'));
   await shot(h, '2-handy');
   await show(h, t1, '#hostQr');
   check(await wait(h, '#hostDone') && (await text(h, '#hostDoneTitle')) === '✓ Anzeige 1 ist verbunden', 'Handy: Anzeige 1 verbunden');
