@@ -13,7 +13,7 @@ Voraussetzung: Alle Geräte sind im selben WLAN. Beim ersten Öffnen braucht jed
 5. **Ton prüfen:** Das Handy zeigt für jedes Tablet, ob dort noch etwas zu tun ist. Tablets laut stellen, Testton abspielen, bestätigen.
 6. **Falsche Rolle:** Zeigt das Tablet keinen QR-Code, dort „Dieses Gerät ist das Tablet: QR-Code zeigen“ tippen. In den Optionen geht es auch über „Rolle wechseln“.
 
-**App-Symbol (freiwillig):** Die Anleitung dazu erscheint nur beim ersten Mal.
+**App-Symbol (freiwillig):** Die Anleitung dazu erscheint nur beim ersten Mal. Das Symbol ist immer die gelbe 24 im gelben Kreis. Zeigt die Vorschau einen Buchstaben, konnte das Gerät das Bild nicht laden: abbrechen, Seite neu laden, noch einmal versuchen. Ein schon angelegtes falsches Symbol löschen und neu anlegen, danach die Geräte neu verbinden.
 
 Fehlt auf einem Gerät die neueste Version, steht beim Verbinden oben „Neue Version laden“. Beide Geräte brauchen dieselbe Version. Bei jeder Änderung `V` in `sw.js` und `APP_V` in `index.html` gemeinsam erhöhen.
 
@@ -39,6 +39,7 @@ node tests/lautstaerke.test.js
 node tests/start.test.js
 node tests/status.test.js
 node tests/rolle.test.js
+node tests/symbol.test.js
 ```
 
-`verbinden.test.js` bedient Tablets und Handys in echten Browserfenstern und liest die QR-Codes über eine nachgebildete Kamera. `unterstuetzen.test.js` prüft die PayPal-Bitte, `lautstaerke.test.js` den Lautstärkeregler und die Testtöne, `start.test.js` den geführten Start und das Laden neuer Versionen, `status.test.js` die Schrittleiste und den Status jedes Einrichtungsschritts, `rolle.test.js` Rollenwahl und Auswege aus den Dialogen.
+`verbinden.test.js` bedient Tablets und Handys in echten Browserfenstern und liest die QR-Codes über eine nachgebildete Kamera. `unterstuetzen.test.js` prüft die PayPal-Bitte, `lautstaerke.test.js` den Lautstärkeregler und die Testtöne, `start.test.js` den geführten Start und das Laden neuer Versionen, `status.test.js` die Schrittleiste und den Status jedes Einrichtungsschritts, `rolle.test.js` Rollenwahl und Auswege aus den Dialogen, `symbol.test.js` das App-Symbol, auch ohne Netz.

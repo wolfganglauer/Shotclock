@@ -14,6 +14,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Shotclock">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icons/apple-touch-icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="icons/apple-touch-icon-167.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <style>
 :root{--hb:56px;--sh:55px;--bg:#000;--fg:#f5f5f5;--mut:#9a9a9f;--acc:#ffd60a;--red:#ff453a;--clk:#ff453a;--ok:#32d74b;--card:#1c1c1e;--line:#3a3a3c}
@@ -31,6 +34,9 @@ label{display:block;margin:.9em 0 .3em;color:var(--mut);font-size:.9rem}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row{display:flex;gap:10px;align-items:end}.row>*:first-child{flex:1}
 #setupError,#toast{color:var(--red)}
+.iconPrev{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:.95rem;text-align:left}
+.iconPrev[hidden]{display:none}
+.iconPrev img{flex:none;border-radius:14px;border:1px solid var(--line)}
 #osInfo,#installHint{color:var(--mut);font-size:.95rem}
 #main{overflow:hidden;display:flex;flex-direction:column;height:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .bar{position:relative;z-index:3;display:flex;flex-wrap:nowrap;gap:6px;align-items:center;padding:18px 12px 8px;color:var(--mut);font-size:.9rem;white-space:nowrap}
@@ -133,6 +139,7 @@ video.mirror{transform:scaleX(-1)}
   <button id="roleControl" class="role" type="button">Uhr steuern<small>Handy mit START und STOPP</small></button>
   <p id="setupError" role="alert"></p>
   <p id="installHint"></p>
+  <p id="installPrev" class="iconPrev"><img src="icons/icon-192.png" alt="App-Symbol: gelbe 24 im gelben Kreis" width="64" height="64"><span id="installCheck"></span></p>
   <div class="donate" hidden><p>Shotclock ist kostenlos. Wenn sie dir hilft, kannst du die Entwicklung freiwillig unterstützen.</p><a target="_blank" rel="noopener noreferrer">Mit PayPal unterstützen</a><p class="hint">Öffnet PayPal im Browser. Alle Funktionen bleiben auch ohne Zahlung frei. Keine Spendenquittung.</p></div>
   <p><button id="privacyLink" class="linkbtn" type="button">Datenschutz: Was wird gespeichert oder geteilt?</button></p>
   <p id="osInfo"></p>
@@ -258,6 +265,7 @@ video.mirror{transform:scaleX(-1)}
     <h2 class="who">App-Symbol anlegen</h2>
     <p class="hint">Freiwillig, wird nur einmal gefragt.</p>
     <p id="hostIconText" class="act"></p>
+    <p class="iconPrev"><img src="icons/icon-192.png" alt="App-Symbol: gelbe 24 im gelben Kreis" width="64" height="64"><span id="hostIconCheck"></span></p>
     <p class="hint">Das Symbol startet eine eigene Uhr. Danach dort die Tablets einmal neu verbinden.</p>
     <button id="hostIconDone" class="primary" type="button">Zur Uhr</button>
   </section>
@@ -13436,6 +13444,7 @@ return module.exports;})();
   }
   function showMain() { $('setup').hidden = true; $('main').hidden = false; render(); requestWake(); fitClock(); }
   const iconSteps = () => (OS === 'iOS' ? 'In Safari „Teilen“ öffnen und „Zum Home-Bildschirm“ wählen (je nach iOS-Version unter „Mehr“).' : OS === 'Android' ? 'Im Chrome-Menü ⋮ „Zum Startbildschirm hinzufügen“ oder „App installieren“ wählen.' : 'Im Browser-Menü „App installieren“ wählen, falls vorhanden.');
+  const iconCheck = 'So muss das Symbol aussehen. Zeigt die Vorschau einen Buchstaben: abbrechen, Seite neu laden, noch einmal versuchen.';
   const installHintText = () => (isStandalone() ? '' : 'Freiwillig, App-Symbol anlegen: ' + iconSteps());
   function chooseRole(r) { // ein Tipp genügt: Rolle wählen startet sofort
     role = r; LS.set('roleChosen', '1'); unlockAudio(); // Nutzergeste -> Audio freischalten
@@ -13474,7 +13483,7 @@ return module.exports;})();
     $('hostCloseRow').hidden = no > 2; $('closePairHost').textContent = step === 'other' ? 'Schließen' : ds.length ? 'Kein weiteres Tablet verbinden' : 'Ohne Tablet weiter';
     $('hostUpdate').hidden = !newVersion || no > 2 || ds.length > 0; // nie während Tablets verbunden sind: Neuladen trennt sie
     renderStep();
-    if (step === 'icon') { $('hostIconText').textContent = iconSteps(); setLive('pairHost', 'ok', 'Alles eingerichtet, die Uhr ist bereit.'); }
+    if (step === 'icon') { $('hostIconText').textContent = iconSteps(); $('hostIconCheck').textContent = iconCheck; setLive('pairHost', 'ok', 'Alles eingerichtet, die Uhr ist bereit.'); }
     $('hostIsTablet').hidden = ds.length > 0; $('hostIsTablet').className = TABLET ? 'primary' : 'linkbtn';
     if (step === 1) {
       $('hostText1').hidden = !wiz.text1; $('hostToText1').textContent = wiz.text1 ? 'Mit Kamera scannen' : 'Ohne Kamera: Text-Code einfügen';
@@ -13530,7 +13539,7 @@ return module.exports;})();
   }
 
   // ---- Neue Version: normalerweise lädt der Service Worker sie beim Öffnen; bei langsamem Netz oder lange offener App fehlt sie noch ----
-  const APP_V = 'shotclock-v9'; // muss zu V in sw.js passen (wird getestet)
+  const APP_V = 'shotclock-v10'; // muss zu V in sw.js passen (wird getestet)
   let newVersion = false;
   async function checkVersion() {
     if (SERVER_MODE || newVersion || !/^https?:$/.test(location.protocol)) return;
@@ -13722,7 +13731,7 @@ return module.exports;})();
 
   // ---- Start ----
   $('osInfo').textContent = `Erkanntes System: ${OS}${isStandalone() ? ' (App-Modus)' : ''} · Modus: ${SERVER_MODE ? 'Server (lokal)' : 'Direkt ohne Server'}`;
-  $('installHint').textContent = installHintText();
+  $('installHint').textContent = installHintText(); $('installCheck').textContent = iconCheck; $('installPrev').hidden = isStandalone();
   if (!TABLET) $('hostStep1').append($('hostIsTablet')); // am Handy nur ein Ausweg am Ende, am Tablet der erste Knopf
   $('nameInput').value = ownName();
     $('alarmLocal').checked = cfg.alarmLocal; $('volume').value = cfg.volume;
