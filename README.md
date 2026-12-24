@@ -35,6 +35,7 @@ node tests/verbinden.test.js
 node tests/unterstuetzen.test.js
 node tests/lautstaerke.test.js
 node tests/start.test.js
+node tests/status.test.js
 ```
 
-`verbinden.test.js` bedient Tablets und Handys in echten Browserfenstern und liest die QR-Codes über eine nachgebildete Kamera. `unterstuetzen.test.js` prüft die PayPal-Bitte, `lautstaerke.test.js` den Lautstärkeregler und die Testtöne, `start.test.js` den geführten Start und das Laden neuer Versionen.
+`verbinden.test.js` bedient Tablets und Handys in echten Browserfenstern und liest die QR-Codes über eine nachgebildete Kamera. `unterstuetzen.test.js` prüft die PayPal-Bitte, `lautstaerke.test.js` den Lautstärkeregler und die Testtöne, `start.test.js` den geführten Start und das Laden neuer Versionen, `status.test.js` die Schrittleiste und den Status jedes Einrichtungsschritts.

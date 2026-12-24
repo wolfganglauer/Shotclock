@@ -46,7 +46,7 @@ const check = (ok, name) => { if (ok) passed++; else failed++; console.log((ok ?
 
   const guide = async () => {
     const t1 = await open(await context(false)), t2 = await open(await context(false)), pc = await context(true), h = await open(pc);
-    await h.click('#roleControl'); check(await step(h) === 'Schritt 1 von 5' && await h.locator('#hostDots i').count() === 5, 'Erster Start: fünf Schritte');
+    await h.click('#roleControl'); check(await step(h) === 'Schritt 1 von 5' && await h.locator('#hostRail li').count() === 5, 'Erster Start: fünf Schritte');
     await pair(h, t1); check(await step(h) === 'Schritt 3 von 5' && await seen(h, '#hostMore'), 'Schritt 3: weiteres Tablet oder weiter'); await shot(h, 'start-3');
     await h.click('#hostMore'); await pair(h, t2);
     await h.click('#hostNext'); check(await step(h) === 'Schritt 4 von 5' && await until(h, () => document.querySelectorAll('#hostSoundList .open').length === 2), 'Schritt 4: beide Tablets mit gesperrtem Ton werden genannt');

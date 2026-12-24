@@ -73,10 +73,22 @@ ul#deviceList{padding-left:1.2em;margin:.3em 0}
 @keyframes spin{to{transform:rotate(360deg)}}
 button.busy::before{content:'';display:inline-block;width:1em;height:1em;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;margin-right:.5em;vertical-align:-.15em}
 .statusline.l{justify-content:flex-start;padding:0;min-height:0;margin:.5em 0}
-.steps{display:flex;gap:8px;align-items:center;margin:0 0 .5em}
-.steps b{color:var(--mut);font-weight:600;font-size:.9rem;white-space:nowrap}
-.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--acc)}
-#hostDots{flex:1;display:flex;gap:8px}
+#hostStepNo{display:block;color:var(--mut);font-weight:600;font-size:.9rem;margin:0 0 .5em}
+/* Schrittleiste: jeder Schritt mit Nummer, Name und Status */
+.rail{list-style:none;display:flex;margin:0 0 .5em;padding:0}
+.rail li{flex:1 1 0;min-width:0;position:relative;text-align:center;color:var(--mut);font-size:.75rem;line-height:1.2;padding:0 2px}
+.rail li+li::before{content:'';position:absolute;top:13px;left:calc(-50% + 18px);right:calc(50% + 18px);height:3px;border-radius:2px;background:var(--line)}
+.rail li.done+li::before{background:var(--ok)}
+.rail .dot{display:flex;align-items:center;justify-content:center;width:30px;height:30px;margin:0 auto 4px;border-radius:50%;border:3px solid var(--line);font-weight:800;font-size:.9rem;color:var(--mut);position:relative}
+.rail .lbl,.rail .word{display:block}.rail .word{font-weight:700}
+.rail li[aria-current]{color:var(--fg)}.rail li[aria-current] .lbl{font-weight:700}
+.rail .done .dot{background:var(--ok);border-color:var(--ok);color:#000}.rail .done .word{color:var(--ok)}
+.rail .run .dot{color:var(--acc)}.rail .run .dot::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:3px solid transparent;border-top-color:var(--acc);border-right-color:var(--acc);animation:spin .9s linear infinite}
+.rail .run .word,.rail .you .word{color:var(--acc)}.rail .you .dot{background:var(--acc);border-color:var(--acc);color:#000}
+.rail .err .dot{background:var(--red);border-color:var(--red);color:#000}.rail .err .word{color:var(--red)}
+.live{display:flex;align-items:center;gap:.6em;min-height:2.9em;margin:.3em 0 .5em;padding:.35em .7em;border-radius:12px;background:#000;color:var(--fg);font-size:1rem;line-height:1.25}
+.live .spin{margin:0}.live .sic{flex:none;font-weight:800;color:var(--acc)}.live.ok .sic{color:var(--ok)}.live.err .sic{color:var(--red)}
+#tabSetup{margin:0 12px 8px}
 .upd{display:block;width:100%;min-height:64px;margin:0 0 .6em}.upd[hidden]{display:none}
 ul.todo{list-style:none;padding:0;margin:.4em 0 .8em;font-size:1.15rem}.todo li{padding:.55em 0;border-top:1px solid var(--line)}.todo li.open{color:var(--acc);font-weight:700}.todo li.ok{color:var(--ok)}
 .pstep h2{margin:.1em 0 .3em}
@@ -99,11 +111,12 @@ button.linkbtn{background:none;border-color:transparent;color:var(--acc);text-de
 #setup .role:not(.on){font-weight:700}
 .num{display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--acc);color:#000;font-weight:800;margin-right:.35em;font-size:.85em}
 video.mirror{transform:scaleX(-1)}
-#hostQr{width:min(100%,56vh)}
+#hostQr{width:min(100%,38vh)}#hostStep2 h2.who{font-size:clamp(1.3rem,5.6vw,1.7rem);margin:.2em 0 .3em}#hostStep2 .links button{flex-basis:120px;min-height:52px;padding:.2em;font-size:1rem}
+@media (max-height:700px){#hostQr{width:min(100%,37vh)}#hostStep2 h2.who{font-size:1.15rem}#hostStepNo{margin-bottom:.2em}#pairHost{padding:12px 16px}#pairHost .btns.stick button{min-height:52px}}
 #pairDisplay{width:min(94vw,720px)}
-#dispQr{width:min(100%,36vh)}#dispVideo{max-height:22vh}
+#dispQr{width:min(100%,30vh)}#dispVideo{max-height:19vh}
 .panel h2{font-size:clamp(1.2rem,4.6vw,1.7rem);line-height:1.2;margin:.3em 0 .4em}
-@media (orientation:landscape) and (min-width:700px){#pairDisplay{width:min(94vw,1000px)}.duo{display:grid;grid-template-columns:1fr 1fr;gap:28px}#dispQr{width:min(100%,54vh)}#dispVideo{max-height:32vh}#pairDisplay .links button{flex-basis:100%;min-height:44px;padding:.3em}#pairDisplay .links{gap:0}.panel h2{font-size:clamp(1.2rem,2.3vw,1.8rem)}}
+@media (orientation:landscape) and (min-width:700px){#pairDisplay{width:min(94vw,1000px)}.duo{display:grid;grid-template-columns:1fr 1fr;gap:28px}#dispQr{width:min(100%,41vh)}#dispVideo{max-height:25vh}#pairDisplay .links button{flex-basis:100%;min-height:44px;padding:.3em}#pairDisplay .links{gap:0}.panel h2{font-size:clamp(1.2rem,2.3vw,1.8rem)}}
 .links{display:flex;flex-wrap:wrap;gap:4px}.links button{flex:1 1 220px;min-height:52px}
 #soundHint,#volHint{margin:0 12px 12px;min-height:64px}
 .btns.stick{position:sticky;bottom:0;z-index:2;background:var(--card);padding:10px 0 2px;border-top:1px solid var(--line)}
@@ -129,6 +142,10 @@ video.mirror{transform:scaleX(-1)}
     <button id="soundBtn" class="hb" type="button" aria-label="Ton aktivieren"><span class="ic" id="soundIc">🔇</span><small>Ton</small></button>
     <button id="settingsBtn" class="hb" type="button" aria-label="Einstellungen"><span class="ic">⚙︎</span><small>Optionen</small></button>
   </header>
+  <div id="tabSetup" hidden>
+    <ol id="tabRail" class="rail" aria-label="Schritte der Einrichtung"></ol>
+    <div id="tabLive" class="live"><span id="tabSpin" class="spin" role="progressbar" aria-label="Bitte warten" hidden></span><span class="sic" aria-hidden="true"></span><span id="tabStatus" role="status"></span></div>
+  </div>
   <div id="clock" role="timer" aria-live="off">24</div>
   <div class="statusline"><span id="mainSpin" class="spin" role="progressbar" aria-label="Bitte warten" hidden></span><span id="statusText"></span></div>
   <div id="toast" role="status"></div>
@@ -183,7 +200,11 @@ video.mirror{transform:scaleX(-1)}
 </dialog>
 
 <dialog id="pairHost">
-  <div class="steps"><b id="hostStepNo">Schritt 1 von 4</b><span id="hostDots"></span></div>
+  <div id="hostHead">
+    <b id="hostStepNo">Schritt 1 von 4</b>
+    <ol id="hostRail" class="rail" aria-label="Schritte der Einrichtung"></ol>
+    <div id="hostLive" class="live"><span id="pairHostSpin" class="spin" role="progressbar" aria-label="Bitte warten" hidden></span><span class="sic" aria-hidden="true"></span><span id="pairHostStatus" role="status"></span></div>
+  </div>
   <button id="hostUpdate" class="primary upd" type="button" hidden>⬇︎ Neue Version laden</button>
   <p id="hostList" class="hint" hidden></p>
   <section id="hostOther" class="pstep" hidden>
@@ -211,8 +232,10 @@ video.mirror{transform:scaleX(-1)}
       <textarea id="answerText" readonly rows="4" aria-label="Text-Code vom Handy"></textarea>
       <button id="copyAnswer" type="button">Text kopieren</button>
     </div>
-    <button id="hostToText2" class="linkbtn" type="button">Ohne Kamera: Text-Code zeigen</button>
-    <button id="hostBack" class="linkbtn" type="button">Tablet-Code neu scannen</button>
+    <div class="links">
+      <button id="hostToText2" class="linkbtn" type="button">Ohne Kamera: Text-Code zeigen</button>
+      <button id="hostBack" class="linkbtn" type="button">Tablet-Code neu scannen</button>
+    </div>
   </section>
   <section id="hostDone" class="pstep" hidden>
     <h2 class="who ok" id="hostDoneTitle">✓ Anzeige 1 ist verbunden</h2>
@@ -233,15 +256,16 @@ video.mirror{transform:scaleX(-1)}
     <p class="hint">Das Symbol startet eine eigene Uhr. Danach dort die Tablets einmal neu verbinden.</p>
     <button id="hostIconDone" class="primary" type="button">Zur Uhr</button>
   </section>
-  <p class="hint statusline l"><span id="pairHostSpin" class="spin" role="progressbar" aria-label="Bitte warten" hidden></span><span id="pairHostStatus" role="status"></span></p>
   <div id="hostCloseRow" class="btns stick"><button id="closePairHost" type="button">Ohne Tablet weiter</button></div>
 </dialog>
 
 <dialog id="pairDisplay">
+  <ol id="dispRail" class="rail" aria-label="Schritte der Einrichtung"></ol>
   <button id="dispUpdate" class="primary upd" type="button" hidden>⬇︎ Neue Version laden</button>
   <div class="duo">
     <section class="panel">
       <h2><span class="num">1</span>Diesen Code mit dem <span class="dev">HANDY</span> scannen</h2>
+      <div id="dispLive1" class="live"><span id="dispCodeSpin" class="spin" role="progressbar" aria-label="Bitte warten" hidden></span><span class="sic" aria-hidden="true"></span><span id="dispCodeStatus" role="status"></span></div>
       <canvas id="dispQr" aria-label="QR-Code: öffnet die App auf dem Handy und verbindet dieses Tablet" hidden></canvas>
       <div id="dispText1" hidden>
         <textarea id="offerText" readonly rows="4" aria-label="Text-Code vom Tablet"></textarea>
@@ -251,12 +275,12 @@ video.mirror{transform:scaleX(-1)}
     </section>
     <section class="panel">
       <h2><span class="num">2</span>Code vom <span class="dev">HANDY</span> vor diese Kamera halten</h2>
+      <div id="dispLive2" class="live"><span id="pairDispSpin" class="spin" role="progressbar" aria-label="Bitte warten" hidden></span><span class="sic" aria-hidden="true"></span><span id="pairDispStatus" role="status"></span></div>
       <video id="dispVideo" playsinline muted hidden></video>
       <div id="dispText2" hidden>
         <textarea id="answerInput" rows="4" placeholder="Text-Code vom Handy hier einfügen" spellcheck="false" aria-label="Text-Code vom Handy"></textarea>
         <button id="applyAnswer" class="primary" type="button">Verbinden</button>
       </div>
-      <p class="hint statusline l"><span id="pairDispSpin" class="spin" role="progressbar" aria-label="Bitte warten" hidden></span><span id="pairDispStatus" role="status"></span></p>
       <p class="priv">🔒 Beide Geräte müssen im selben WLAN sein. Es werden keine persönlichen Daten geteilt, Kamerabilder werden weder gespeichert noch gesendet.</p>
       <div class="links">
         <button id="dispFlip" class="linkbtn" type="button">Andere Kamera verwenden</button>
@@ -296,7 +320,7 @@ class Room {
   }
 
   initialState() {
-    return { status: 'idle', remainingMs: this.shotMs, refTime: 0, expiredAt: 0, cycle: 0, alarmSec: 3, volume: 0.8 };
+    return { status: 'idle', remainingMs: this.shotMs, refTime: 0, expiredAt: 0, cycle: 0, alarmSec: 3, volume: 0.8, setup: 0 }; // setup: Einrichtungsschritt, den das Handy gerade zeigt (0 = keiner)
   }
 
   has(role) {
@@ -418,6 +442,11 @@ class Room {
         if (m.volume !== undefined && !volumeOk(m.volume)) return err('bad_config');
         if (m.alarmSec !== undefined) s.alarmSec = m.alarmSec;
         if (m.volume !== undefined) s.volume = m.volume;
+        break;
+      case 'setup':
+        if (!Number.isInteger(m.no) || m.no < 0 || m.no > 5) return err('bad_cmd');
+        if (s.setup === m.no) return;
+        s.setup = m.no;
         break;
       case 'test': // Testton auf allen Geräten
         for (const x of this.clients.values()) this.safeSend(x.send, { t: 'test' });
@@ -12958,7 +12987,7 @@ return module.exports;})();
     b.classList.toggle('on', !audioOn());
     $('soundHint').hidden = !(role === 'display' && connected && cfg.alarmLocal && !audioOn()); // ohne Tipp am Tablet bliebe der Alarm sonst unbemerkt stumm
     $('volHint').hidden = !(role === 'display' && connected && cfg.alarmLocal && audioOn() && !volumeChecked);
-    reportSound();
+    reportSound(); renderTab();
   }
   let soundSent = '';
   function reportSound() { // Tablet -> Handy: dort steht in der Tonprüfung, an welchem Tablet noch etwas zu tun ist
@@ -13084,7 +13113,7 @@ return module.exports;})();
         if (!r.ok) { fn({ t: 'error', code: r.code }); hostStatus(ERR[r.code] || 'Verbindung abgelehnt.'); setTimeout(() => ch.close(), 200); return; }
         id = m.id; sendFn = fn;
         const current = hostPending && hostPending.pc === pc; if (current) hostPending = null;
-        if (current && $('pairHost').open) hostDone(label); else { soundDue = true; toast(`Verbunden: ${label}`); }
+        if (current && $('pairHost').open) hostDone(extra ? `${label} ${extra}` : label); else { soundDue = true; toast(`Verbunden: ${label}`); }
         return;
       }
       room.handle(id, e.data);
@@ -13145,6 +13174,7 @@ return module.exports;})();
       if (ch) { try { ch.close(); } catch { /* egal */ } }
       if (hostPending && hostPending.pc === pc && $('pairHost').open && wiz.step === 2) hostUseOffer(hostPending.offer, true); // Wartezeit des Browsers abgelaufen: still einen frischen Code zeigen
     };
+    pc.oniceconnectionstatechange = () => { if (/^(connected|completed)$/.test(pc.iceConnectionState) && hostPending && hostPending.pc === pc && wiz.step === 2) busyOn('pairHost', 'Tablet hat den Code gelesen. Verbindung wird aufgebaut …'); };
     await pc.setRemoteDescription(desc);
     await pc.setLocalDescription(await pc.createAnswer());
     await gathered(pc);
@@ -13236,19 +13266,22 @@ return module.exports;})();
     }
     scanVideo = video; video.srcObject = scanStream; video.classList.toggle('mirror', facing === 'user'); video.hidden = false;
     video.play().catch(() => {}); // Autoplay gesperrt
-    busyOn(key, 'Kamera sucht den Code …');
+    busyOn(key, 'Kamera läuft und sucht den Code …', 'Kamera sucht weiter. Tipp: Abstand langsam ändern und den Bildschirm mit dem Code hell stellen.');
+    const t0 = Date.now(); let blind = false;
     const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
     let bad = '';
     const loop = () => {
       if (run !== scanRun || !scanStream) return;
+      if (!video.videoWidth && !blind && Date.now() - t0 > 5000) { blind = true; setLive(key, 'err', 'Die Kamera liefert kein Bild. Bitte die Text-Codes verwenden.'); }
       if (video.videoWidth) {
+        if (blind) { blind = false; busyOn(key, 'Kamera läuft und sucht den Code …'); }
         const sc = Math.min(1, 1080 / video.videoWidth);
         cv.width = Math.round(video.videoWidth * sc); cv.height = Math.round(video.videoHeight * sc);
         cx.drawImage(video, 0, 0, cv.width, cv.height);
         const img = cx.getImageData(0, 0, cv.width, cv.height);
         const r = jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
         if (r && r.data && r.data !== bad) {
-          try { onCode(r.data); return; } catch (e) { bad = r.data; busyOn(key, e.message); }
+          try { onCode(r.data); return; } catch (e) { bad = r.data; setLive(key, 'err', e.message + ' Die Kamera sucht weiter.'); }
         }
       }
       scanTimer = setTimeout(loop, 120);
@@ -13320,7 +13353,7 @@ return module.exports;})();
       li.textContent = `${dv.name || 'Gerät'} (${dv.os || '?'}) – ${dv.role === 'control' ? 'Steuerung' : 'Anzeige'}${dv.id === deviceId ? ' – dieses Gerät' : ''}`;
       ul.appendChild(li);
     }
-    tick(); updateSound(); if ($('pairHost').open && wiz.step === 'sound') renderSound();
+    tick(); updateSound(); if ($('pairHost').open) renderStep(); renderTab();
   }
 
   // ---- Ziffern so groß wie möglich: füllen die freie Fläche in Breite oder Höhe aus (gemessen, daher auf jedem Gerät und jeder Drehung) ----
@@ -13354,17 +13387,32 @@ return module.exports;})();
     fitLast = `${W}x${H}${portrait}`;
   }
 
-  // ---- Fortschrittskreis: zeigt bei jedem Einrichtungsschritt, dass der letzte Klick etwas ausgelöst hat ----
-  const BUSY = { pairHost: ['pairHostSpin', 'pairHostStatus'], pairDisplay: ['pairDispSpin', 'pairDispStatus'] }, busyBtn = {};
+  // ---- Schrittleiste und Status: jeder Einrichtungsschritt sagt, ob er läuft, auf den Nutzer wartet, fertig ist oder hakt ----
+  const LIVE = { pairHost: ['hostLive', 'pairHostSpin', 'pairHostStatus'], dispCode: ['dispLive1', 'dispCodeSpin', 'dispCodeStatus'], pairDisplay: ['dispLive2', 'pairDispSpin', 'pairDispStatus'], tab: ['tabLive', 'tabSpin', 'tabStatus'] };
+  const live = {}, liveTimer = {}, LIVE_ICON = { ok: '✓', err: '!', you: '➜' };
   let pairTimer = null, scanKey = null;
-  function busyOn(key, text, btnId) {
-    $(BUSY[key][0]).hidden = false; if (text) $(BUSY[key][1]).textContent = text;
-    if (btnId) { busyBtn[key] = btnId; $(btnId).classList.add('busy'); $(btnId).setAttribute('aria-busy', 'true'); }
+  // kind: run = App arbeitet oder wartet auf das andere Gerät, you = Nutzer ist dran, ok, err; hint: ersetzt den Text, wenn sich 15 s nichts tut
+  function setLive(key, kind, text, hint) {
+    clearTimeout(liveTimer[key]); const [box, spin, out] = LIVE[key];
+    if (live[key] !== kind) { live[key] = kind; $(box).className = 'live ' + kind; $(spin).hidden = kind !== 'run'; $(box).querySelector('.sic').textContent = LIVE_ICON[kind] || ''; }
+    if ($(out).textContent !== text) $(out).textContent = text;
+    $(box).hidden = !text;
+    if (hint) liveTimer[key] = setTimeout(() => setLive(key, kind, hint), 15000);
+    if (key === 'pairHost') hostRail(); else if (key !== 'tab') dispRail();
   }
-  function busyOff(key) {
-    $(BUSY[key][0]).hidden = true; const b = busyBtn[key];
-    if (b) { $(b).classList.remove('busy'); $(b).removeAttribute('aria-busy'); delete busyBtn[key]; }
+  const busyOn = (key, text, hint) => setLive(key, 'run', text, hint);
+  const busyOff = (key) => { if (live[key] === 'run') setLive(key, '', ''); };
+  const WORD = { done: 'fertig', run: 'läuft', you: 'jetzt', err: 'hakt', open: 'offen', skip: 'entfällt' };
+  function drawRail(el, items, current) { // items: [Name, Zustand]
+    const key = JSON.stringify([items, current]); if (el.dataset.key === key) return; // unverändert: Kreis dreht ohne Ruck weiter
+    el.dataset.key = key;
+    el.replaceChildren(...items.map(([label, st], i) => {
+      const li = document.createElement('li'); li.className = st; if (i + 1 === current) li.setAttribute('aria-current', 'step');
+      for (const [c, t] of [['dot', st === 'done' ? '✓' : st === 'err' ? '!' : st === 'skip' ? '–' : String(i + 1)], ['lbl', label], ['word', WORD[st]]]) { const e = document.createElement('span'); e.className = c; e.textContent = t; li.append(e); }
+      return li;
+    }));
   }
+  const STEPS = ['Tablet scannen', 'Handy zeigen', 'Weitere Tablets', 'Ton prüfen', 'App-Symbol'];
 
   // ---- Freiwillige Unterstützung ----
   const DONATE_URL = 'https://www.paypal.me/wolfganglauer1'; // PayPal-Link, z. B. https://paypal.me/NAME; leer = nirgends sichtbar
@@ -13394,31 +13442,42 @@ return module.exports;})();
 
   // ---- Geführter Start am Handy: 1 = Handy scannt Tablet (öffnet dabei die App), 2 = Tablet scannt Handy, 3 = weitere Tablets, 4 = Ton prüfen, einmalig 5 = App-Symbol ----
   const HOST_VIEWS = { other: 'hostOther', 1: 'hostStep1', read: 'hostRead', 2: 'hostStep2', done: 'hostDone', sound: 'hostSound', icon: 'hostIconStep' };
+  const displays = () => (room ? room.devices().filter((d) => d.role === 'display') : []);
+  const missing = () => { const now = displays().map((d) => d.name); return [...wiz.known].filter((n) => !now.includes(n)); }; // in dieser Einrichtung verbunden, inzwischen weg
   const STEP_NO = { 1: 1, read: 1, 2: 2, done: 3, sound: 4, icon: 5 };
   let soundDue = true; // seit der letzten Tonprüfung neu gestartet oder ein Tablet dazugekommen
   const iconDue = () => OS !== 'Desktop' && !isStandalone() && LS.get('iconAsked', '') !== '1';
-  const wiz = { step: 1, text1: false, text2: false };
-  const hostStatus = (t) => { $('pairHostStatus').textContent = t; };
+  const wiz = { step: 1, text1: false, text2: false, known: new Set(), label: '', testing: 0 };
+  const hostStatus = (t) => setLive('pairHost', t ? 'err' : '', t);
+  const hostTotal = () => (iconDue() || wiz.step === 'icon' ? 5 : 4);
+  function hostRail() {
+    const no = STEP_NO[wiz.step]; if (!no) return;
+    const now = live.pairHost === 'ok' ? 'done' : live.pairHost || 'you', without = no > 3 && !wiz.known.size && !displays().length; // allein genutzt: Schritte 1 bis 3 entfallen
+    drawRail($('hostRail'), STEPS.slice(0, hostTotal()).map((l, i) => [l, i + 1 === no ? now : i + 1 > no ? 'open' : without ? 'skip' : 'done']), no);
+  }
   function hostShow(step) {
-    wiz.step = step; stopScan(); busyOff('pairHost'); hostStatus('');
+    wiz.step = step; stopScan(); hostStatus('');
     for (const k in HOST_VIEWS) $(HOST_VIEWS[k]).hidden = String(step) !== k;
-    const no = STEP_NO[step], total = iconDue() || step === 'icon' ? 5 : 4, ds = devices.filter((x) => x.role === 'display');
-    $('hostStepNo').textContent = `Schritt ${no} von ${total}`; $('hostStepNo').parentNode.hidden = step === 'other';
-    $('hostDots').replaceChildren(...Array.from({ length: total }, (_, i) => { const e = document.createElement('i'); e.className = i < no ? 'on' : ''; return e; }));
+    const no = STEP_NO[step], total = hostTotal(), ds = displays();
+    $('hostStepNo').textContent = `Schritt ${no} von ${total}`; $('hostHead').hidden = step === 'other';
+    send({ t: 'cmd', c: 'setup', no: no || 0 }); // Tablets zeigen denselben Schritt
+    for (const d of ds) wiz.known.add(d.name);
     $('hostList').hidden = !ds.length || !(no < 3); $('hostList').textContent = 'Schon verbunden: ' + ds.map((d) => '✓ ' + d.name).join(', ');
     $('hostCloseRow').hidden = no > 2; $('closePairHost').textContent = step === 'other' ? 'Schließen' : ds.length ? 'Kein weiteres Tablet verbinden' : 'Ohne Tablet weiter';
     $('hostUpdate').hidden = !newVersion || no > 2 || ds.length > 0; // nie während Tablets verbunden sind: Neuladen trennt sie
-    if (step === 'sound') renderSound();
-    if (step === 'icon') $('hostIconText').textContent = iconSteps();
+    renderStep();
+    if (step === 'icon') { $('hostIconText').textContent = iconSteps(); setLive('pairHost', 'ok', 'Alles eingerichtet, die Uhr ist bereit.'); }
     if (step === 1) {
       $('hostText1').hidden = !wiz.text1; $('hostToText1').textContent = wiz.text1 ? 'Mit Kamera scannen' : 'Ohne Kamera: Text-Code einfügen';
-      if (!wiz.text1) startScan($('hostVideo'), 'environment', 'pairHost', (code) => { unpack(code, 'offer'); hostUseOffer(code); }, (msg) => { wiz.text1 = true; hostShow(1); hostStatus(msg); });
+      if (wiz.text1) setLive('pairHost', 'you', 'Text-Code vom Tablet einfügen, dann „Weiter“ tippen.');
+      else startScan($('hostVideo'), 'environment', 'pairHost', (code) => { unpack(code, 'offer'); hostUseOffer(code); }, (msg) => { wiz.text1 = true; hostShow(1); hostStatus(msg); });
     } else if (step === 2) {
       $('hostText2').hidden = !wiz.text2; $('hostQr').hidden = wiz.text2; $('hostToText2').textContent = wiz.text2 ? 'QR-Code zeigen' : 'Ohne Kamera: Text-Code zeigen';
-      busyOn('pairHost', 'Verbindet von selbst, sobald das Tablet den Code gelesen hat.');
+      busyOn('pairHost', wiz.text2 ? 'Wartet, bis der Text-Code am Tablet eingegeben ist …' : 'Code bereit. Wartet, bis das Tablet ihn gelesen hat …', wiz.text2 ? '' : 'Wartet weiter auf das Tablet. Tipp: Handy hell stellen, ruhig halten, Abstand langsam ändern.');
     }
   }
   function openPairHost(code) {
+    if (!$('pairHost').open) wiz.known.clear();
     $('offerInput').value = ''; $('answerText').value = ''; wiz.text1 = wiz.text2 = false;
     if (!$('pairHost').open) $('pairHost').showModal();
     if (typeof code === 'string') hostUseOffer(code); else hostShow(1);
@@ -13428,11 +13487,19 @@ return module.exports;})();
     hostRun++; dropPending();
     if (wiz.step !== 'other' && soundDue) hostShow('sound'); else $('pairHost').close();
   }
-  function openSound() { if (!$('pairHost').open) $('pairHost').showModal(); hostShow('sound'); }
+  function renderStep() { // laufend nachgeführt, auch wenn ein Tablet währenddessen wegfällt
+    if (wiz.step === 'sound') renderSound();
+    if (wiz.step !== 'done') return;
+    const gone = missing(), lost = gone.includes(wiz.label), n = displays().length;
+    $('hostDoneTitle').textContent = lost ? `${wiz.label} ist getrennt` : `✓ ${wiz.label} ist verbunden`; $('hostDoneTitle').classList.toggle('ok', !lost);
+    if (gone.length) setLive('pairHost', 'err', `${gone.join(', ')} getrennt. „Weiteres Tablet verbinden“ tippen und neu scannen.`);
+    else setLive('pairHost', 'ok', n === 1 ? 'Verbindung steht. 1 Tablet ist bereit.' : `Verbindung steht. ${n} Tablets sind bereit.`);
+  }
+  function openSound() { if (!$('pairHost').open) { wiz.known.clear(); $('pairHost').showModal(); } hostShow('sound'); }
   const SOUND_TEXT = { off: ['🔇', 'dort auf „Ton ist aus“ tippen', 'open'], on: ['🔊', 'Ton ist an', ''], ok: ['✓', 'ist laut', 'ok'], mute: ['🔕', 'Alarm dort abgeschaltet', ''] };
-  const soundOpen = () => devices.some((d) => d.role === 'display' && d.audio === 'off');
+  const soundOpen = () => displays().some((d) => d.audio === 'off');
   function renderSound() {
-    const ds = devices.filter((d) => d.role === 'display'), open = soundOpen();
+    const ds = displays(), open = soundOpen(), gone = missing(), off = ds.filter((d) => d.audio === 'off').map((d) => d.name);
     $('hostSoundText').textContent = ds.length ? 'Jedes Tablet mit den Lautstärketasten laut stellen, Stummschaltung aus.' : 'Dieses Gerät mit den Lautstärketasten laut stellen, Stummschaltung aus.';
     $('hostSoundList').replaceChildren(...ds.map((d) => {
       const [ic, t, c] = SOUND_TEXT[d.audio] || SOUND_TEXT.on, li = document.createElement('li');
@@ -13441,6 +13508,11 @@ return module.exports;})();
     $('hostTest').textContent = ds.length ? 'Testton auf allen Geräten' : 'Testton abspielen';
     $('hostFinish').textContent = open ? 'Ohne Ton zur Uhr' : ds.length ? 'Alle sind laut, zur Uhr' : 'Ist laut, zur Uhr';
     $('hostFinish').classList.toggle('primary', !open);
+    if (wiz.testing) setLive('pairHost', 'run', ds.length ? 'Testton läuft auf allen Geräten …' : 'Testton läuft …');
+    else if (gone.length) setLive('pairHost', 'err', `${gone.join(', ')} getrennt. Nach der Einrichtung mit „＋ Anzeige“ neu verbinden.`);
+    else if (off.length) setLive('pairHost', 'run', `Wartet auf den Ton von ${off.join(', ')} …`);
+    else if (ds.length && ds.every((d) => d.audio === 'ok' || d.audio === 'mute')) setLive('pairHost', 'ok', 'Ton ist an allen Tablets geprüft.');
+    else setLive('pairHost', 'you', 'Testton abspielen und hören, ob er laut genug ist.');
   }
   function soundFinish() {
     if (!soundOpen()) send({ t: 'cmd', c: 'soundok' });
@@ -13449,7 +13521,7 @@ return module.exports;})();
   }
 
   // ---- Neue Version: normalerweise lädt der Service Worker sie beim Öffnen; bei langsamem Netz oder lange offener App fehlt sie noch ----
-  const APP_V = 'shotclock-v7'; // muss zu V in sw.js passen (wird getestet)
+  const APP_V = 'shotclock-v8'; // muss zu V in sw.js passen (wird getestet)
   let newVersion = false;
   async function checkVersion() {
     if (SERVER_MODE || newVersion || !/^https?:$/.test(location.protocol)) return;
@@ -13475,7 +13547,7 @@ return module.exports;})();
   async function hostUseOffer(text, quiet) { // quiet: Code nur auffrischen, ohne Zwischenansicht
     const run = ++hostRun, t0 = Date.now(), stale = () => run !== hostRun || !$('pairHost').open;
     if (!quiet) hostShow('read');
-    busyOn('pairHost', 'Code wird erzeugt …');
+    busyOn('pairHost', quiet ? 'Code wird erneuert …' : 'Tablet-Code gelesen. Eigener Code wird erzeugt …');
     try {
       const code = await hostAccept(text);
       if (!quiet) await new Promise((r) => setTimeout(r, Math.max(0, 1200 - (Date.now() - t0)))); // kurz bestätigen, damit der nächste Code nicht mit dem gescannten verwechselt wird
@@ -13485,20 +13557,36 @@ return module.exports;})();
     } catch (e) { if (stale()) return; dropPending(); wiz.text1 = true; hostShow(1); hostStatus(e.message); }
   }
   function hostDone(label) {
-    hostRun++; soundDue = true; hostShow('done'); $('hostDoneTitle').textContent = `✓ ${label} ist verbunden`;
+    hostRun++; soundDue = true; wiz.label = label; hostShow('done');
   }
 
   const disp = { text: false, facing: LS.get('cam', 'user') === 'environment' ? 'environment' : 'user' }; // Standard: Frontkamera, das Tablet kann stehen bleiben
-  const dispStatus = (t) => { $('pairDispStatus').textContent = t; };
+  const dispStatus = (t) => setLive('pairDisplay', t ? 'err' : '', t);
+  let dispRead = false, dispCount = null; // Handy-Code angenommen; Rückwärtszähler beim Verbinden
+  function dispRail() {
+    const a = live.dispCode === 'err' ? 'err' : dispRead ? 'done' : 'run', b = live.pairDisplay === 'err' ? 'err' : dispRead ? 'run' : 'open';
+    drawRail($('dispRail'), [[STEPS[0], a], [STEPS[1], b], [STEPS[2], 'open'], [STEPS[3], 'open']], dispRead ? 2 : 1);
+  }
+  function renderTab() { // Hauptansicht des Tablets: zeigt mit, wo die Einrichtung am Handy gerade steht
+    const no = role === 'display' && connected && S && S.status === 'idle' ? S.setup : 0;
+    $('tabSetup').hidden = !no; if (!no) return;
+    const me = (devices.find((x) => x.id === deviceId) || {}).name || 'Anzeige', a = !cfg.alarmLocal ? 'mute' : !audioOn() ? 'off' : volumeChecked ? 'ok' : 'on', sound = a === 'ok' || a === 'mute';
+    const [kind, text] = no < 3 ? ['run', `Verbunden als ${me}. Das Handy verbindet ein weiteres Tablet …`] : no === 3 ? ['run', `Verbunden als ${me}. Weiter geht es am Handy …`]
+      : no === 5 ? ['ok', 'Dieses Tablet ist fertig eingerichtet.'] : a === 'off' ? ['you', 'Unten auf „Ton ist aus“ tippen.'] : a === 'on' ? ['you', 'Laut stellen und unten auf den gelben Knopf tippen.'] : ['run', 'Ton geprüft. Wartet auf das Handy …'];
+    drawRail($('tabRail'), [[STEPS[0], 'done'], [STEPS[1], 'done'], [STEPS[2], no > 3 ? 'done' : 'run'], [STEPS[3], sound || no === 5 ? 'done' : no === 4 ? 'you' : 'open']], Math.min(Math.max(no, 3), 4));
+    setLive('tab', kind, text);
+  }
   let dispRun = 0;
   function dispLayout() {
     $('dispText1').hidden = $('dispText2').hidden = !disp.text; $('dispQr').hidden = disp.text || !$('offerText').value; $('dispFlip').hidden = disp.text;
+    if (disp.text && live.pairDisplay !== 'err') setLive('pairDisplay', 'you', 'Text-Code vom Handy einfügen, dann „Verbinden“ tippen.');
     $('dispToText').textContent = disp.text ? 'Mit Kamera und QR-Code verbinden' : 'Ohne Kamera: Text-Codes verwenden';
   }
-  const dispScan = () => startScan($('dispVideo'), disp.facing, 'pairDisplay', (code) => { checkAnswer(code); dispUseAnswer(code); }, (msg) => { disp.text = true; dispLayout(); dispStatus(msg); });
+  const dispScan = () => startScan($('dispVideo'), disp.facing, 'pairDisplay', (code) => { checkAnswer(code); dispUseAnswer(code); }, (msg) => { disp.text = true; dispStatus(msg); dispLayout(); });
   async function openPairDisplay(note) {
     const run = ++dispRun, msg = typeof note === 'string' ? note : '';
-    clearTimeout(pairTimer); $('offerText').value = ''; $('answerInput').value = '';
+    clearTimeout(pairTimer); clearInterval(dispCount); $('offerText').value = ''; $('answerInput').value = '';
+    dispRead = false; dispStatus(msg); busyOn('dispCode', 'Code wird vorbereitet …');
     if (!msg) disp.text = false;
     if (!$('pairDisplay').open) $('pairDisplay').showModal();
     dispLayout(); checkVersion();
@@ -13510,14 +13598,17 @@ return module.exports;})();
       const url = installUrl() + '#k=' + code;
       $('offerText').value = url; if (!drawQR($('dispQr'), url)) disp.text = true;
       dispLayout(); if (msg) dispStatus(msg);
-    } catch (e) { if (run === dispRun) { stopScan(); busyOff('pairDisplay'); dispStatus(e.message); } }
+      busyOn('dispCode', 'Code bereit. Wartet auf das Handy …');
+    } catch (e) { if (run === dispRun) { stopScan(); dispStatus(''); setLive('dispCode', 'err', e.message); } }
   }
   async function dispUseAnswer(text) {
     const run = dispRun;
     try {
       await displayApplyAnswer(text);
       if (run !== dispRun || connected) return;
-      stopScan(); busyOn('pairDisplay', '✓ Code gelesen. Verbindung wird aufgebaut …');
+      stopScan(); dispRead = true; setLive('dispCode', 'ok', 'Vom Handy gescannt.');
+      const end = Date.now() + 15000, count = () => busyOn('pairDisplay', `Code gelesen. Verbindung wird aufgebaut, noch höchstens ${Math.max(1, Math.ceil((end - Date.now()) / 1000))} s …`);
+      clearInterval(dispCount); count(); dispCount = setInterval(count, 1000);
       clearTimeout(pairTimer); pairTimer = setTimeout(() => {
         if (run === dispRun && $('pairDisplay').open && !connected) openPairDisplay('Keine Verbindung. Sind beide Geräte im selben WLAN? Dann am Handy „Tablet-Code neu scannen“ tippen.');
       }, 15000);
@@ -13527,9 +13618,9 @@ return module.exports;})();
       if (run === dispRun) dispStatus(e.message);
     }
   }
-  async function copy(text, statusEl) {
-    try { await navigator.clipboard.writeText(text); statusEl.textContent = 'Kopiert.'; }
-    catch { statusEl.textContent = 'Kopieren nicht möglich – Text lange drücken und „Kopieren“ wählen.'; }
+  async function copy(text, btn, key) {
+    try { await navigator.clipboard.writeText(text); btn.textContent = '✓ Kopiert'; setTimeout(() => { btn.textContent = 'Text kopieren'; }, 2000); }
+    catch { setLive(key, 'err', 'Kopieren nicht möglich. Text lange drücken und „Kopieren“ wählen.'); }
   }
 
   // ---- Adresse der App für den QR-Code am Tablet ----
@@ -13569,7 +13660,7 @@ return module.exports;})();
   $('leaveBtn').onclick = () => { $('settings').close(); showSetup(); };
   $('pairBtn').onclick = () => openPairHost();
   $('applyOffer').onclick = () => { try { unpack($('offerInput').value, 'offer'); hostUseOffer($('offerInput').value); } catch (e) { hostStatus(e.message); } };
-  $('copyAnswer').onclick = () => copy($('answerText').value, $('pairHostStatus'));
+  $('copyAnswer').onclick = () => copy($('answerText').value, $('copyAnswer'), 'pairHost');
   $('hostToText1').onclick = () => { wiz.text1 = !wiz.text1; hostShow(1); };
   $('hostToText2').onclick = () => { wiz.text2 = !wiz.text2; hostShow(2); };
   $('hostBack').onclick = () => { hostRun++; dropPending(); wiz.text1 = false; hostShow(1); };
@@ -13581,15 +13672,15 @@ return module.exports;})();
   for (const id of ['hostUpdate', 'dispUpdate']) $(id).onclick = () => loadUpdate($(id));
   $('hostTakeOver').onclick = () => { const code = pendingCode; startHost(); openPairHost(code); };
   $('rePairBtn').onclick = () => openPairDisplay();
-  $('copyOffer').onclick = () => copy($('offerText').value, $('pairDispStatus'));
+  $('copyOffer').onclick = () => copy($('offerText').value, $('copyOffer'), 'dispCode');
   $('applyAnswer').onclick = () => dispUseAnswer($('answerInput').value);
-  $('dispToText').onclick = () => { disp.text = !disp.text; stopScan(); busyOff('pairDisplay'); dispStatus(''); dispLayout(); if (!disp.text) dispScan(); };
+  $('dispToText').onclick = () => { disp.text = !disp.text; stopScan(); dispStatus(''); dispLayout(); if (!disp.text) dispScan(); };
   $('dispFlip').onclick = () => { disp.facing = disp.facing === 'user' ? 'environment' : 'user'; LS.set('cam', disp.facing); dispScan(); };
   $('closePairDisplay').onclick = () => $('pairDisplay').close();
   if (typeof ResizeObserver === 'function') new ResizeObserver(() => fitClock()).observe($('clock'));
   addEventListener('resize', () => fitClock());
-  $('pairHost').addEventListener('close', () => { hostRun++; stopScan(); busyOff('pairHost'); dropPending(); if (!room) showSetup(); });
-  $('pairDisplay').addEventListener('close', () => { dispRun++; stopScan(); clearTimeout(pairTimer); busyOff('pairDisplay'); if (!connected) closeDisplayLink(); });
+  $('pairHost').addEventListener('close', () => { hostRun++; stopScan(); hostStatus(''); send({ t: 'cmd', c: 'setup', no: 0 }); dropPending(); if (!room) showSetup(); });
+  $('pairDisplay').addEventListener('close', () => { dispRun++; stopScan(); clearTimeout(pairTimer); clearInterval(dispCount); dispStatus(''); if (!connected) closeDisplayLink(); });
   $('alarmSec').onchange = () => {
     const v = parseInt($('alarmSec').value, 10);
     if (!Number.isInteger(v) || v < 1 || v > 30) { toast('Alarmdauer: 1–30 Sekunden.'); $('alarmSec').value = S ? S.alarmSec : cfg.alarmSec; return; }
@@ -13598,7 +13689,8 @@ return module.exports;})();
   $('alarmLocal').onchange = () => { cfg.alarmLocal = $('alarmLocal').checked; LS.set('alarmLocal', cfg.alarmLocal ? '1' : '0'); updateSound(); };
   $('volume').oninput = () => { cfg.volume = Number($('volume').value); LS.set('volume', cfg.volume); if (role === 'control') send({ t: 'cmd', c: 'config', volume: cfg.volume }); };
   const testAll = () => { unlockAudio(); if (role === 'control' && connected) { send({ t: 'cmd', c: 'test' }); toast('Testton gesendet.'); } else playAlarm(1, true); };
-  $('testAlarm').onclick = testAll; $('hostTest').onclick = testAll;
+  $('testAlarm').onclick = testAll;
+  $('hostTest').onclick = () => { testAll(); clearTimeout(wiz.testing); wiz.testing = setTimeout(() => { wiz.testing = 0; renderStep(); }, 1300); renderStep(); };
   $('volHint').onclick = () => { volumeChecked = true; unlockAudio(); playAlarm(1, true); updateSound(); };
   $('startBtn').onclick = () => send({ t: 'cmd', c: 'start' });
   $('stopBtn').onclick = () => send({ t: 'cmd', c: 'stop' });
