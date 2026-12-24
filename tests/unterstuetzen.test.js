@@ -26,7 +26,8 @@ const check = (ok, name) => { if (ok) passed++; else failed++; console.log((ok ?
   check(!real || await visible((await open(real)).p) === 1, 'Eingetragener Link ist leer oder gültig');
   for (const [url, name] of [['', 'Ohne Link'], ['https://paypal.me.example.org/x', 'Fremde Adresse'], ['http://paypal.me/x', 'Unverschlüsselte Adresse']]) {
     const { p } = await open(url); const a = await visible(p); await toSettings(p);
-    check(a === 0 && await visible(p) === 0 && await p.locator('#startBtn').isEnabled(), `${name}: Bitte unsichtbar, Uhr bedienbar`);
+    const none = await visible(p) === 0; await p.click('#closeSettings'); const link0 = await p.locator('#ctrlDonate').isVisible(); await p.click('#pairBtn'); const hint0 = await p.locator('#hostDonate').isVisible(); await p.click('#hostX');
+    check(a === 0 && none && !link0 && !hint0 && await p.locator('#startBtn').isEnabled(), `${name}: Bitte unsichtbar, Uhr bedienbar`);
   }
   const { p, c, foreign } = await open(PAY);
   check(await visible(p) === 1, 'Mit Link: Bitte auf der Startseite');
@@ -39,8 +40,18 @@ const check = (ok, name) => { if (ok) passed++; else failed++; console.log((ok ?
   await p.locator('#settings .donate').scrollIntoViewIfNeeded(); if (shots) await p.screenshot({ path: path.join(shots, 'spende-einstellungen.png') });
   check(await tap('#settings .donate a') === PAY, 'Knopf in den Einstellungen öffnet PayPal in neuem Tab');
   check(foreign.length === 2 && foreign.every((r) => !r.headers().referer), 'PayPal erhält keine Herkunftsadresse');
-  await p.click('#closeSettings'); check(await visible(p) === 0, 'Während der Uhr ist die Bitte nicht zu sehen');
+  await p.click('#closeSettings'); check(await visible(p) === 0, 'Während der Uhr keine große Bitte');
+  const L = p.locator('#ctrlDonate'), small = () => p.evaluate(() => {
+    const e = document.getElementById('ctrlDonate'), r = e.getBoundingClientRect(), b = document.getElementById('reset24Btn').getBoundingClientRect(), s = getComputedStyle(e);
+    return r.top >= b.bottom && r.bottom <= innerHeight && r.right <= innerWidth && r.height >= 30 && r.height <= 40 && parseFloat(s.fontSize) <= 13 && s.color === 'rgb(154, 154, 159)' && b.height > 60;
+  });
+  check(await L.isVisible() && await small(), 'Steuergerät: kleiner grauer Link unter den Knöpfen'); if (shots) await p.screenshot({ path: path.join(shots, 'spende-uhr.png') });
+  for (const [w, h] of [[375, 667], [320, 568], [1180, 820]]) { await p.setViewportSize({ width: w, height: h }); check(await small(), `Link passt bei ${w} x ${h}`); } await p.setViewportSize({ width: 390, height: 844 });
+  check(await tap('#ctrlDonate') === PAY, 'Uhr steht: ein Tipp öffnet PayPal');
   await p.click('#startBtn'); await p.waitForTimeout(200); check((await p.evaluate(() => shotclock.state().status)) === 'running', 'Uhr läuft ohne Zahlung');
+  const pages = c.pages().length; await L.click(); await p.waitForTimeout(300); check(c.pages().length === pages && /Nochmal tippen/.test(await L.textContent()) && await small(), 'Uhr läuft: erster Tipp öffnet nichts und sagt es');
+  check(await tap('#ctrlDonate') === PAY && (await p.evaluate(() => shotclock.state().status)) === 'running', 'Uhr läuft: zweiter Tipp öffnet PayPal, Uhr läuft weiter');
+  await L.click(); await p.waitForTimeout(4300); check(/Freiwillig/.test(await L.textContent()), 'Nach 4 s ist wieder der normale Link da');
   check(!errors.length, 'Keine Skriptfehler ' + errors.join(' | '));
   console.log(`\n${passed} bestanden, ${failed} fehlgeschlagen`);
   await browser.close(); server.close(); process.exit(failed ? 1 : 0);

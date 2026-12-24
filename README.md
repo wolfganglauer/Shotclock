@@ -27,7 +27,7 @@ Den Regler „Lautstärke für alle Geräte“ gibt es am Handy unter „Optione
 
 ## Unterstützung über PayPal
 
-Die App ist für alle frei. Steht in der `index.html` bei `DONATE_URL` ein PayPal-Link, bitten Startseite und Einstellungen um freiwillige Unterstützung. Ohne Link ist davon nichts zu sehen.
+Die App ist für alle frei. Steht in der `index.html` bei `DONATE_URL` ein PayPal-Link, bitten Startseite und Einstellungen um freiwillige Unterstützung. Beim Scannen des ersten Tablets steht ein kleiner Hinweis, und am Steuergerät bleibt unten ein kleiner Link. Läuft die Uhr, öffnet erst der zweite Tipp PayPal. Ohne Link ist davon nichts zu sehen.
 
 ## Testen
 

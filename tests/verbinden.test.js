@@ -70,6 +70,8 @@ const errors = [];
   check(await wait(h, '#hostQr'), 'Handy: eigener Code erscheint ohne Tipp');
   check(!(await h.evaluate(() => location.hash)), 'Handy: Kopplungscode aus der Adresszeile entfernt');
   check(await fits(h, 'pairHost'), 'Handy: Schritt 2 ohne Scrollen sichtbar ' + await cut(h, 'pairHost'));
+  check(await h.evaluate(() => { const r = document.getElementById('hostDonate').getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; }) && !(await h.locator('#hostDonate a').count()), 'Handy: Spendenhinweis direkt nach dem ersten Scan sichtbar');
+  check(!(await seen(t1, '#ctrlDonate')), 'Tablet: kein Spendenlink');
   await shot(h, '2-handy');
   await show(h, t1, '#hostQr');
   check(await wait(h, '#hostSound') && (await text(h, '#hostDoneTitle')) === '✓ Anzeige 1 ist verbunden', 'Handy: Anzeige 1 verbunden');
@@ -81,7 +83,7 @@ const errors = [];
 
   // ---- 2. Weitere Tablets, falsche und alte Codes ----
   const t2 = await open(await context('tablet')); await wait(t2, '#dispQr');
-  await h.click('#hostFinish'); await h.click('#hostMore'); check(await wait(h, '#hostVideo') && /✓ Anzeige 1/.test(await text(h, '#hostList')), 'Knopf: Weiteres Tablet, verbundene werden genannt');
+  await h.click('#hostFinish'); await h.click('#hostMore'); check(await wait(h, '#hostVideo') && /✓ Anzeige 1/.test(await text(h, '#hostList')), 'Knopf: Weiteres Tablet, verbundene werden genannt'); check(!(await seen(h, '#hostDonate')), 'Spendenhinweis nur beim ersten Tablet');
   check((await h.evaluate(() => __cams.at(-1))) === 'environment', 'Handy nutzt die Rückkamera');
   await shot(h, '4-handy-scan');
   await show(h, t2, 'body'); // kein Code im Bild
