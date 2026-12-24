@@ -42,7 +42,7 @@ const errors = [];
   const text = (p, s) => p.locator(s).textContent();
   const shot = async (p, n) => { if (shots) await p.screenshot({ path: path.join(shots, n + '.png') }); };
   const show = async (from, to, sel) => { const b = await from.locator(sel).screenshot(); await to.evaluate((u) => window.__feed(u), 'data:image/png;base64,' + b.toString('base64')); };
-  const toClock = async (p) => { for (const b of ['#hostNext', '#hostFinish', '#hostIconDone']) if (await seen(p, b)) await p.click(b); }; // restliche Startschritte bestätigen
+  const toClock = async (p) => { for (const b of ['#hostFinish', '#hostNext', '#hostIconDone']) if (await seen(p, b)) await p.click(b); }; // restliche Startschritte bestätigen
   const ready = (p, timeout = 9000) => p.waitForFunction(() => window.shotclock.ready(), null, { timeout }).then(() => true, () => false);
   // Kamera-App des Handys: QR vom Bildschirm lesen und die enthaltene Adresse öffnen
   const cameraApp = async (tablet, c) => {
@@ -70,9 +70,11 @@ const errors = [];
   check(await wait(h, '#hostQr'), 'Handy: eigener Code erscheint ohne Tipp');
   check(!(await h.evaluate(() => location.hash)), 'Handy: Kopplungscode aus der Adresszeile entfernt');
   check(await fits(h, 'pairHost'), 'Handy: Schritt 2 ohne Scrollen sichtbar ' + await cut(h, 'pairHost'));
+  check(await h.evaluate(() => { const r = document.getElementById('hostDonate').getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; }) && !(await h.locator('#hostDonate a').count()), 'Handy: Spendenhinweis direkt nach dem ersten Scan sichtbar');
+  check(!(await seen(t1, '#ctrlDonate')), 'Tablet: kein Spendenlink');
   await shot(h, '2-handy');
   await show(h, t1, '#hostQr');
-  check(await wait(h, '#hostDone') && (await text(h, '#hostDoneTitle')) === '✓ Anzeige 1 ist verbunden', 'Handy: Anzeige 1 verbunden');
+  check(await wait(h, '#hostSound') && (await text(h, '#hostDoneTitle')) === '✓ Anzeige 1 ist verbunden', 'Handy: Anzeige 1 verbunden');
   check(await ready(t1) && !(await seen(t1, '#pairDisplay')), 'Tablet: Dialog schließt von selbst');
   check((await text(t1, '#roleLabel')) === 'Anzeige 1', 'Tablet zeigt seine Nummer');
   check(await wait(t1, '#soundHint', 2000), 'Tablet ohne Tipp: Hinweis „Ton ist aus“'); await shot(t1, '3-tablet-ton');
@@ -81,7 +83,7 @@ const errors = [];
 
   // ---- 2. Weitere Tablets, falsche und alte Codes ----
   const t2 = await open(await context('tablet')); await wait(t2, '#dispQr');
-  await h.click('#hostMore'); check(await wait(h, '#hostVideo') && /✓ Anzeige 1/.test(await text(h, '#hostList')), 'Knopf: Weiteres Tablet, verbundene werden genannt');
+  await h.click('#hostFinish'); await h.click('#hostMore'); check(await wait(h, '#hostVideo') && /✓ Anzeige 1/.test(await text(h, '#hostList')), 'Knopf: Weiteres Tablet, verbundene werden genannt'); check(!(await seen(h, '#hostDonate')), 'Spendenhinweis nur beim ersten Tablet');
   check((await h.evaluate(() => __cams.at(-1))) === 'environment', 'Handy nutzt die Rückkamera');
   await shot(h, '4-handy-scan');
   await show(h, t2, 'body'); // kein Code im Bild
@@ -105,7 +107,7 @@ const errors = [];
   await h.click('#copyAnswer'); check((await h.evaluate(() => __copied)).startsWith('SC2.'), 'Knopf: Text kopieren am Handy');
   await h.click('#hostToText2'); check(await seen(h, '#hostQr'), 'Knopf: zurück zum QR am Handy');
   await show(h, t2, '#hostQr');
-  check(await wait(h, '#hostDone') && /Anzeige 2/.test(await text(h, '#hostDoneTitle')), 'Zweites Tablet ist Anzeige 2');
+  check(await wait(h, '#hostSound') && /Anzeige 2/.test(await text(h, '#hostDoneTitle')), 'Zweites Tablet ist Anzeige 2');
   await toClock(h); check(!(await seen(h, '#pairHost')) && /2 Anzeigen/.test(await text(h, '#connInfo')), 'Knopf: Fertig führt zur Uhr mit 2 Anzeigen');
   await h.click('#startBtn'); await t2.waitForTimeout(700);
   const st = await Promise.all([t1, t2, h].map((p) => p.evaluate(() => [shotclock.state().status, shotclock.remaining()])));
@@ -121,7 +123,7 @@ const errors = [];
   await t1.click('#rePairBtn'); await wait(t1, '#dispQr');
   await h.evaluate(() => __feed('')); await h.click('#pairBtn'); await wait(h, '#hostVideo');
   await show(t1, h, '#dispQr'); await wait(h, '#hostQr'); await show(h, t1, '#hostQr');
-  check(await wait(h, '#hostDone') && /Anzeige 1/.test(await text(h, '#hostDoneTitle')), 'Neu verbundenes Tablet behält Nummer 1');
+  check(await wait(h, '#hostSound') && /Anzeige 1/.test(await text(h, '#hostDoneTitle')), 'Neu verbundenes Tablet behält Nummer 1');
   await toClock(h);
 
   // ---- 4. Zweite Uhr auf demselben Handy verhindern ----
@@ -156,11 +158,11 @@ const errors = [];
   await t4.waitForFunction(() => document.getElementById('offerText').value);
   await h4.fill('#offerInput', await t4.inputValue('#offerText')); await h4.click('#applyOffer'); await wait(h4, '#hostQr');
   await t4.fill('#answerInput', await h4.inputValue('#answerText')); await t4.click('#applyAnswer');
-  check(await wait(h4, '#hostDone') && await ready(t4), 'Verbindung nur per Text'); await toClock(h4);
+  check(await wait(h4, '#hostSound') && await ready(t4), 'Verbindung nur per Text'); await toClock(h4);
   await t4.click('#settingsBtn'); await t4.fill('#nameInput', 'Korb links'); await t4.click('#closeSettings');
   await t4.reload(); await t4.waitForFunction(() => document.getElementById('offerText').value);
   await h4.click('#pairBtn'); await h4.fill('#offerInput', await t4.inputValue('#offerText')); await h4.click('#applyOffer'); await wait(h4, '#hostQr');
-  await t4.fill('#answerInput', await h4.inputValue('#answerText')); await t4.click('#applyAnswer'); await wait(h4, '#hostDone'); await ready(t4);
+  await t4.fill('#answerInput', await h4.inputValue('#answerText')); await t4.click('#applyAnswer'); await wait(h4, '#hostSound'); await ready(t4);
   check((await text(t4, '#roleLabel')) === 'Anzeige 1 Korb links', 'Zusatzname erscheint neben der Nummer');
   const t5 = await open(await context('tablet')); await wait(t5, '#dispQr'); await t5.click('#dispSolo'); await toClock(t5);
   check(await seen(t5, '#startBtn') && await t5.locator('#startBtn').isEnabled(), 'Knopf: Tablet allein nutzen');
@@ -181,7 +183,7 @@ const errors = [];
   const partD = async () => { // Handy-Code wird erst nach 40 s vorgezeigt
     const t = await open(await context('tablet')); await wait(t, '#dispQr');
     const { page: p } = await cameraApp(t, await context('phone')); await wait(p, '#hostQr'); await p.waitForTimeout(40000);
-    await show(p, t, '#hostQr'); check(await wait(p, '#hostDone') && await ready(t), 'Langsame Bedienung: Verbindung klappt auch nach 40 s');
+    await show(p, t, '#hostQr'); check(await wait(p, '#hostSound') && await ready(t), 'Langsame Bedienung: Verbindung klappt auch nach 40 s');
   };
   await Promise.all([partA(), partB(), partC(), partD()]); // voneinander unabhängig
   check(!errors.length, 'Keine Skriptfehler ' + errors.join(' | '));
