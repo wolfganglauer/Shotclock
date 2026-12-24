@@ -61,6 +61,9 @@ body.control #clock{flex:0 0 calc(30% + (var(--d)*.9 - var(--hb) - var(--sh))*.4
 #stopBtn{background:var(--red);color:#000;border-color:var(--red)}
 dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:18px;width:min(92vw,520px);margin:calc(env(safe-area-inset-top) + 36px) auto auto;max-height:calc(100vh - env(safe-area-inset-top) - 36px - max(12px,env(safe-area-inset-bottom)));max-height:calc(100dvh - env(safe-area-inset-top) - 36px - max(12px,env(safe-area-inset-bottom)));overflow:auto;padding:18px} /* Abstand zur Oberkante: iOS blendet unter der Statusleiste einen Weichzeichner-Übergang ein, der Inhalt dort verdeckt */
 dialog::backdrop{background:#000a}
+#pairHost::backdrop,#pairDisplay::backdrop{background:#000} /* Einrichtung: ruhiger schwarzer Hintergrund statt Uhr */
+body.setup #clock,body.setup .statusline{visibility:hidden}
+.x{float:right;position:relative;z-index:3;width:48px;height:48px;min-height:48px;padding:0;margin:-6px -6px -6px 8px;font-size:1.3rem;line-height:1}
 dialog h2{margin:0 0 .3em}
 textarea{font:.8rem monospace;width:100%;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:.6em;user-select:text;-webkit-user-select:text}
 canvas{display:block;margin:.6em auto;max-width:100%;height:auto;image-rendering:pixelated;background:#fff;border-radius:8px}
@@ -114,12 +117,12 @@ video.mirror{transform:scaleX(-1)}
 #hostQr{width:min(100%,38vh)}#hostStep2 h2.who{font-size:clamp(1.3rem,5.6vw,1.7rem);margin:.2em 0 .3em}#hostStep2 .links button{flex-basis:120px;min-height:52px;padding:.2em;font-size:1rem}
 @media (max-height:700px){#hostQr{width:min(100%,37vh)}#hostStep2 h2.who{font-size:1.15rem}#hostStepNo{margin-bottom:.2em}#pairHost{padding:12px 16px}#pairHost .btns.stick button{min-height:52px}}
 #pairDisplay{width:min(94vw,720px)}
-#dispQr{width:min(100%,30vh)}#dispVideo{max-height:19vh}
-.panel h2{font-size:clamp(1.2rem,4.6vw,1.7rem);line-height:1.2;margin:.3em 0 .4em}
-@media (orientation:landscape) and (min-width:700px){#pairDisplay{width:min(94vw,1000px)}.duo{display:grid;grid-template-columns:1fr 1fr;gap:28px}#dispQr{width:min(100%,41vh)}#dispVideo{max-height:25vh}#pairDisplay .links button{flex-basis:100%;min-height:44px;padding:.3em}#pairDisplay .links{gap:0}.panel h2{font-size:clamp(1.2rem,2.3vw,1.8rem)}}
+#dispQr{width:min(100%,30vh)}#dispVideo{max-height:17vh}#pairDisplay .links button{flex-basis:45%;min-height:48px;padding:.2em;font-size:1rem}
+.panel h2{font-size:clamp(1.2rem,3.8vw,1.7rem);line-height:1.2;margin:.3em 0 .4em}
+@media (orientation:landscape) and (min-width:700px){#pairDisplay{width:min(94vw,1000px)}.duo{display:grid;grid-template-columns:1fr 1fr;gap:28px}#dispQr{width:min(100%,41vh)}#dispVideo{max-height:25vh}#pairDisplay .links button{flex-basis:45%;min-height:48px;padding:.2em;font-size:.95rem}#pairDisplay .links{gap:0}.panel h2{font-size:clamp(1.2rem,2.3vw,1.8rem)}}
 .links{display:flex;flex-wrap:wrap;gap:4px}.links button{flex:1 1 220px;min-height:52px}
 #soundHint,#volHint{margin:0 12px 12px;min-height:64px}
-.btns.stick{position:sticky;bottom:0;z-index:2;background:var(--card);padding:10px 0 2px;border-top:1px solid var(--line)}
+.btns.stick{position:sticky;bottom:-18px;z-index:2;background:var(--card);margin-bottom:-18px;padding:10px 0 20px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -177,7 +180,7 @@ video.mirror{transform:scaleX(-1)}
   <p style="color:var(--mut);font-size:.85rem">Bluetooth-Lautsprecher: im Betriebssystem mit einem Gerät koppeln (Einstellungen → Bluetooth) und dort „Alarm auf diesem Gerät“ aktiv lassen.</p>
   <div class="donate" hidden><p>Shotclock ist kostenlos. Wenn sie dir hilft, kannst du die Entwicklung freiwillig unterstützen.</p><a target="_blank" rel="noopener noreferrer">Mit PayPal unterstützen</a><p class="hint">Öffnet PayPal im Browser. Alle Funktionen bleiben auch ohne Zahlung frei. Keine Spendenquittung.</p></div>
   <div class="btns"><button id="privacyBtn" type="button">Datenschutz</button></div>
-  <div class="btns"><button id="leaveBtn" type="button">Beenden</button><button id="closeSettings" class="primary" type="button">Schließen</button></div>
+  <div class="btns"><button id="leaveBtn" type="button">Rolle wechseln</button><button id="closeSettings" class="primary" type="button">Schließen</button></div>
 </dialog>
 <dialog id="privacyDlg">
   <h2>🔒 Datenschutz</h2>
@@ -200,6 +203,7 @@ video.mirror{transform:scaleX(-1)}
 </dialog>
 
 <dialog id="pairHost">
+  <button id="hostX" class="x" type="button" aria-label="Einrichtung schließen">✕</button>
   <div id="hostHead">
     <b id="hostStepNo">Schritt 1 von 4</b>
     <ol id="hostRail" class="rail" aria-label="Schritte der Einrichtung"></ol>
@@ -213,13 +217,14 @@ video.mirror{transform:scaleX(-1)}
     <button id="hostTakeOver" type="button">Trotzdem hier eine neue Uhr starten</button>
   </section>
   <section id="hostStep1" class="pstep">
+    <button id="hostIsTablet" type="button">Dieses Gerät ist das Tablet: QR-Code zeigen</button>
     <h2 class="who">Mit dem <span class="dev">HANDY</span> den Code auf dem <span class="dev">TABLET</span> scannen</h2>
     <video id="hostVideo" playsinline muted hidden></video>
     <div id="hostText1" hidden>
       <textarea id="offerInput" rows="4" placeholder="Text-Code vom Tablet hier einfügen" spellcheck="false" aria-label="Text-Code vom Tablet"></textarea>
       <button id="applyOffer" class="primary" type="button">Weiter</button>
     </div>
-    <p class="hint">Kein Code auf dem Tablet? Dort „Mit Handy verbinden“ tippen.</p>
+    <p class="hint">Kein Code auf dem Tablet? Am Tablet die Shotclock öffnen, dort erscheint er.</p>
     <button id="hostToText1" class="linkbtn" type="button">Ohne Kamera: Text-Code einfügen</button>
   </section>
   <section id="hostRead" class="pstep" hidden>
@@ -260,6 +265,7 @@ video.mirror{transform:scaleX(-1)}
 </dialog>
 
 <dialog id="pairDisplay">
+  <button id="dispX" class="x" type="button" aria-label="Einrichtung schließen">✕</button>
   <ol id="dispRail" class="rail" aria-label="Schritte der Einrichtung"></ol>
   <button id="dispUpdate" class="primary upd" type="button" hidden>⬇︎ Neue Version laden</button>
   <div class="duo">
@@ -285,6 +291,7 @@ video.mirror{transform:scaleX(-1)}
       <div class="links">
         <button id="dispFlip" class="linkbtn" type="button">Andere Kamera verwenden</button>
         <button id="dispToText" class="linkbtn" type="button">Ohne Kamera: Text-Codes verwenden</button>
+        <button id="dispIsPhone" class="linkbtn" type="button">Dieses Gerät ist das Handy</button>
         <button id="dispPriv" class="linkbtn" type="button">Datenschutz im Detail</button>
       </div>
     </section>
@@ -12928,6 +12935,7 @@ return module.exports;})();
     return 'Desktop';
   }
   const OS = detectOS();
+  const TABLET = OS !== 'Desktop' && Math.min(screen.width, screen.height) >= 540;
   // Server-Modus nur, wenn unser eigener Server die Seite ausliefert (er setzt <meta name="shotclock-server">) -> WebSocket zum selben Server.
   // Sonst (file://, GitHub Pages, jede andere Quelle) Direkt-Modus per WebRTC: das Gerät mit Rolle Steuerung hostet die Uhr.
   const SERVER_MODE = /^https?:$/.test(location.protocol) && !!document.querySelector('meta[name="shotclock-server"]');
@@ -13430,7 +13438,7 @@ return module.exports;})();
   const iconSteps = () => (OS === 'iOS' ? 'In Safari „Teilen“ öffnen und „Zum Home-Bildschirm“ wählen (je nach iOS-Version unter „Mehr“).' : OS === 'Android' ? 'Im Chrome-Menü ⋮ „Zum Startbildschirm hinzufügen“ oder „App installieren“ wählen.' : 'Im Browser-Menü „App installieren“ wählen, falls vorhanden.');
   const installHintText = () => (isStandalone() ? '' : 'Freiwillig, App-Symbol anlegen: ' + iconSteps());
   function chooseRole(r) { // ein Tipp genügt: Rolle wählen startet sofort
-    role = r; unlockAudio(); // Nutzergeste -> Audio freischalten
+    role = r; LS.set('roleChosen', '1'); unlockAudio(); // Nutzergeste -> Audio freischalten
     if (SERVER_MODE) startWs();
     else if (r === 'control') { startHost(); openPairHost(); }
     else startDisplay();
@@ -13467,6 +13475,7 @@ return module.exports;})();
     $('hostUpdate').hidden = !newVersion || no > 2 || ds.length > 0; // nie während Tablets verbunden sind: Neuladen trennt sie
     renderStep();
     if (step === 'icon') { $('hostIconText').textContent = iconSteps(); setLive('pairHost', 'ok', 'Alles eingerichtet, die Uhr ist bereit.'); }
+    $('hostIsTablet').hidden = ds.length > 0; $('hostIsTablet').className = TABLET ? 'primary' : 'linkbtn';
     if (step === 1) {
       $('hostText1').hidden = !wiz.text1; $('hostToText1').textContent = wiz.text1 ? 'Mit Kamera scannen' : 'Ohne Kamera: Text-Code einfügen';
       if (wiz.text1) setLive('pairHost', 'you', 'Text-Code vom Tablet einfügen, dann „Weiter“ tippen.');
@@ -13521,7 +13530,7 @@ return module.exports;})();
   }
 
   // ---- Neue Version: normalerweise lädt der Service Worker sie beim Öffnen; bei langsamem Netz oder lange offener App fehlt sie noch ----
-  const APP_V = 'shotclock-v8'; // muss zu V in sw.js passen (wird getestet)
+  const APP_V = 'shotclock-v9'; // muss zu V in sw.js passen (wird getestet)
   let newVersion = false;
   async function checkVersion() {
     if (SERVER_MODE || newVersion || !/^https?:$/.test(location.protocol)) return;
@@ -13568,8 +13577,8 @@ return module.exports;})();
     drawRail($('dispRail'), [[STEPS[0], a], [STEPS[1], b], [STEPS[2], 'open'], [STEPS[3], 'open']], dispRead ? 2 : 1);
   }
   function renderTab() { // Hauptansicht des Tablets: zeigt mit, wo die Einrichtung am Handy gerade steht
-    const no = role === 'display' && connected && S && S.status === 'idle' ? S.setup : 0;
-    $('tabSetup').hidden = !no; if (!no) return;
+    const no = role === 'display' && connected && S && S.status === 'idle' && S.cycle === 0 ? S.setup : 0; // cycle > 0: Spiel hat begonnen, die Uhr bleibt sichtbar
+    $('tabSetup').hidden = !no; document.body.classList.toggle('setup', !!no); if (!no) return;
     const me = (devices.find((x) => x.id === deviceId) || {}).name || 'Anzeige', a = !cfg.alarmLocal ? 'mute' : !audioOn() ? 'off' : volumeChecked ? 'ok' : 'on', sound = a === 'ok' || a === 'mute';
     const [kind, text] = no < 3 ? ['run', `Verbunden als ${me}. Das Handy verbindet ein weiteres Tablet …`] : no === 3 ? ['run', `Verbunden als ${me}. Weiter geht es am Handy …`]
       : no === 5 ? ['ok', 'Dieses Tablet ist fertig eingerichtet.'] : a === 'off' ? ['you', 'Unten auf „Ton ist aus“ tippen.'] : a === 'on' ? ['you', 'Laut stellen und unten auf den gelben Knopf tippen.'] : ['run', 'Ton geprüft. Wartet auf das Handy …'];
@@ -13590,16 +13599,24 @@ return module.exports;})();
     if (!msg) disp.text = false;
     if (!$('pairDisplay').open) $('pairDisplay').showModal();
     dispLayout(); checkVersion();
-    if (!disp.text) await dispScan(); // Kamera zuerst: mit Erlaubnis geben Browser die echte lokale Adresse frei, das verbindet zuverlässiger
-    if (run !== dispRun || !$('pairDisplay').open) return;
-    try {
-      const code = await displayNewOffer();
-      if (!code || run !== dispRun || !$('pairDisplay').open) return;
-      const url = installUrl() + '#k=' + code;
-      $('offerText').value = url; if (!drawQR($('dispQr'), url)) disp.text = true;
-      dispLayout(); if (msg) dispStatus(msg);
-      busyOn('dispCode', 'Code bereit. Wartet auf das Handy …');
-    } catch (e) { if (run === dispRun) { stopScan(); dispStatus(''); setLive('dispCode', 'err', e.message); } }
+    const current = () => run === dispRun && $('pairDisplay').open;
+    const makeCode = async () => {
+      try {
+        const code = await displayNewOffer();
+        if (!code || !current()) return;
+        const url = installUrl() + '#k=' + code;
+        $('offerText').value = url; if (!drawQR($('dispQr'), url)) disp.text = true;
+        dispLayout(); if (msg) dispStatus(msg);
+        busyOn('dispCode', 'Code bereit. Wartet auf das Handy …');
+      } catch (e) { if (current()) { stopScan(); dispStatus(''); setLive('dispCode', 'err', e.message); } }
+    };
+    // Kamera zuerst: mit Erlaubnis geben Browser die echte lokale Adresse frei, das verbindet zuverlässiger. Der Code darf aber nie an der Kamera hängen.
+    let early = null;
+    if (!disp.text) {
+      const cam = dispScan();
+      if (await Promise.race([cam.then(() => false), new Promise((r) => setTimeout(() => r(true), 2500))])) { if (!current()) return; early = makeCode(); await cam; await early; }
+    }
+    if (current() && !dispRead) await makeCode();
   }
   async function dispUseAnswer(text) {
     const run = dispRun;
@@ -13666,6 +13683,10 @@ return module.exports;})();
   $('hostBack').onclick = () => { hostRun++; dropPending(); wiz.text1 = false; hostShow(1); };
   $('hostMore').onclick = () => openPairHost();
   $('closePairHost').onclick = hostGoOn;
+  $('hostX').onclick = () => $('pairHost').close();
+  $('dispX').onclick = () => $('pairDisplay').close();
+  $('hostIsTablet').onclick = () => { $('pairHost').close(); chooseRole('display'); };
+  $('dispIsPhone').onclick = () => { $('pairDisplay').close(); chooseRole('control'); };
   $('hostNext').onclick = () => hostShow('sound');
   $('hostFinish').onclick = soundFinish;
   $('hostIconDone').onclick = () => { LS.set('iconAsked', '1'); $('pairHost').close(); };
@@ -13679,7 +13700,7 @@ return module.exports;})();
   $('closePairDisplay').onclick = () => $('pairDisplay').close();
   if (typeof ResizeObserver === 'function') new ResizeObserver(() => fitClock()).observe($('clock'));
   addEventListener('resize', () => fitClock());
-  $('pairHost').addEventListener('close', () => { hostRun++; stopScan(); hostStatus(''); send({ t: 'cmd', c: 'setup', no: 0 }); dropPending(); if (!room) showSetup(); });
+  $('pairHost').addEventListener('close', () => { hostRun++; stopScan(); hostStatus(''); send({ t: 'cmd', c: 'setup', no: 0 }); dropPending(); if (!room && role === 'control') showSetup(); }); // nicht beim Wechsel zum Tablet
   $('pairDisplay').addEventListener('close', () => { dispRun++; stopScan(); clearTimeout(pairTimer); clearInterval(dispCount); dispStatus(''); if (!connected) closeDisplayLink(); });
   $('alarmSec').onchange = () => {
     const v = parseInt($('alarmSec').value, 10);
@@ -13702,6 +13723,7 @@ return module.exports;})();
   // ---- Start ----
   $('osInfo').textContent = `Erkanntes System: ${OS}${isStandalone() ? ' (App-Modus)' : ''} · Modus: ${SERVER_MODE ? 'Server (lokal)' : 'Direkt ohne Server'}`;
   $('installHint').textContent = installHintText();
+  if (!TABLET) $('hostStep1').append($('hostIsTablet')); // am Handy nur ein Ausweg am Ende, am Tablet der erste Knopf
   $('nameInput').value = ownName();
     $('alarmLocal').checked = cfg.alarmLocal; $('volume').value = cfg.volume;
   updateSound();
@@ -13719,12 +13741,13 @@ return module.exports;})();
     try { history.replaceState(null, '', location.pathname + location.search); } catch { /* egal */ }
     pendingCode = h.startsWith('#k=') ? h.slice(3) : undefined;
     if (!room && Date.now() - Number(LS.get('beat', '0')) < 120000) { role = 'control'; $('pairHost').showModal(); hostShow('other'); return true; } // sonst liefen zwei Uhren nebeneinander
-    if (!room) startHost();
+    if (!room) startHost(!TABLET); // ein Tablet wird durch einen gescannten Link nicht dauerhaft zur Steuerung
     openPairHost(pendingCode); return true;
   }
   addEventListener('hashchange', openFromLink);
   const savedRole = role, auto = LS.get('autostart', '') === '1';
-  if (!role) role = OS !== 'Desktop' && Math.min(screen.width, screen.height) >= 600 ? 'display' : ''; // Tablet beim ersten Start: gleich der Code fürs Handy
+  if (!SERVER_MODE && TABLET && role === 'control' && LS.get('roleChosen', '') !== '1') role = ''; // frühere Versionen speicherten „Steuerung“ schon bei „allein nutzen“: das Tablet zeigte dann nie seinen Code
+  if (!role) role = TABLET ? 'display' : ''; // Tablet beim ersten Start: gleich der Code fürs Handy
   if (!openFromLink()) {
     if (SERVER_MODE) { if (auto && savedRole) startWs(); }
     else if (role === 'display' && (auto || OS !== 'Desktop')) startDisplay();

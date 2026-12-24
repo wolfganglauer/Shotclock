@@ -11,7 +11,9 @@ Voraussetzung: Alle Geräte sind im selben WLAN. Beim ersten Öffnen braucht jed
 3. **Handy vor die Kamera des Tablets halten.** Die Verbindung entsteht von selbst.
 4. **Weiteres Tablet verbinden** oder „Weiter: Ton prüfen“ tippen.
 5. **Ton prüfen:** Das Handy zeigt für jedes Tablet, ob dort noch etwas zu tun ist. Tablets laut stellen, Testton abspielen, bestätigen.
-6. **App-Symbol (freiwillig):** Die Anleitung dazu erscheint nur beim ersten Mal.
+6. **Falsche Rolle:** Zeigt das Tablet keinen QR-Code, dort „Dieses Gerät ist das Tablet: QR-Code zeigen“ tippen. In den Optionen geht es auch über „Rolle wechseln“.
+
+**App-Symbol (freiwillig):** Die Anleitung dazu erscheint nur beim ersten Mal.
 
 Fehlt auf einem Gerät die neueste Version, steht beim Verbinden oben „Neue Version laden“. Beide Geräte brauchen dieselbe Version. Bei jeder Änderung `V` in `sw.js` und `APP_V` in `index.html` gemeinsam erhöhen.
 
@@ -36,6 +38,7 @@ node tests/unterstuetzen.test.js
 node tests/lautstaerke.test.js
 node tests/start.test.js
 node tests/status.test.js
+node tests/rolle.test.js
 ```
 
-`verbinden.test.js` bedient Tablets und Handys in echten Browserfenstern und liest die QR-Codes über eine nachgebildete Kamera. `unterstuetzen.test.js` prüft die PayPal-Bitte, `lautstaerke.test.js` den Lautstärkeregler und die Testtöne, `start.test.js` den geführten Start und das Laden neuer Versionen, `status.test.js` die Schrittleiste und den Status jedes Einrichtungsschritts.
+`verbinden.test.js` bedient Tablets und Handys in echten Browserfenstern und liest die QR-Codes über eine nachgebildete Kamera. `unterstuetzen.test.js` prüft die PayPal-Bitte, `lautstaerke.test.js` den Lautstärkeregler und die Testtöne, `start.test.js` den geführten Start und das Laden neuer Versionen, `status.test.js` die Schrittleiste und den Status jedes Einrichtungsschritts, `rolle.test.js` Rollenwahl und Auswege aus den Dialogen.
