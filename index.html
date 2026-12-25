@@ -67,7 +67,7 @@ body.control #clock{flex:0 0 calc(30% + (var(--d)*.9 - var(--hb) - var(--sh))*.4
 #stopBtn{background:var(--red);color:#000;border-color:var(--red)}
 dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:18px;width:min(92vw,520px);margin:calc(env(safe-area-inset-top) + 36px) auto auto;max-height:calc(100vh - env(safe-area-inset-top) - 36px - max(12px,env(safe-area-inset-bottom)));max-height:calc(100dvh - env(safe-area-inset-top) - 36px - max(12px,env(safe-area-inset-bottom)));overflow:auto;padding:18px} /* Abstand zur Oberkante: iOS blendet unter der Statusleiste einen Weichzeichner-Übergang ein, der Inhalt dort verdeckt */
 dialog::backdrop{background:#000a}
-#pairHost::backdrop,#pairDisplay::backdrop{background:#000} /* Einrichtung: ruhiger schwarzer Hintergrund statt Uhr */
+#pairHost::backdrop,#pairDisplay::backdrop,#tabIcon::backdrop{background:#000} /* Einrichtung: ruhiger schwarzer Hintergrund statt Uhr */
 body.setup #clock,body.setup .statusline{visibility:hidden}
 .x{float:right;position:relative;z-index:3;width:48px;height:48px;min-height:48px;padding:0;margin:-6px -6px -6px 8px;font-size:1.3rem;line-height:1}
 dialog h2{margin:0 0 .3em}
@@ -100,6 +100,7 @@ button.busy::before{content:'';display:inline-block;width:1em;height:1em;border:
 #tabSetup{margin:0 12px 8px}
 .upd{display:block;width:100%;min-height:64px;margin:0 0 .6em}.upd[hidden]{display:none}
 ul.todo{list-style:none;padding:0;margin:.4em 0 .8em;font-size:1.15rem}.todo li{padding:.55em 0;border-top:1px solid var(--line)}.todo li.open{color:var(--acc);font-weight:700}.todo li.ok{color:var(--ok)}
+.howto{margin:.4em 0 .6em;padding-left:1.5em;font-size:1.1rem;line-height:1.3}.howto li{padding:.25em 0}#hostIconStep button{min-height:72px;font-size:1.25rem}#tabIcon .pstep{clear:none}
 .pstep h2{margin:.1em 0 .3em}
 .pstep h2.who,.pstep p.act{display:block;font-size:clamp(1.7rem,7.5vw,2.3rem);line-height:1.15;font-weight:800;margin:.2em 0 .5em}
 .pstep p.act{font-weight:700;font-size:clamp(1.3rem,5.5vw,1.8rem)}
@@ -272,15 +273,17 @@ body.big #soundHint span,body.big #volHint span{font-size:1.7em;line-height:1}bo
     <button id="hostNext" type="button">Nein, fertig</button>
   </section>
   <section id="hostIconStep" class="pstep" hidden>
-    <h2 class="who">App-Symbol anlegen</h2>
-    <p class="hint">Freiwillig, wird nur einmal gefragt.</p>
-    <p id="hostIconText" class="act"></p>
+    <h2 class="who" id="iconTitle"></h2>
     <p class="iconPrev"><img src="icons/icon-192.png" alt="App-Symbol: gelbe 24 im gelben Kreis" width="64" height="64"><span id="hostIconCheck"></span></p>
-    <p class="hint">Das Symbol startet eine eigene Uhr. Danach dort die Tablets einmal neu verbinden.</p>
-    <button id="hostIconDone" class="primary" type="button">Zur Uhr</button>
+    <ol id="iconSteps" class="howto" hidden></ol>
+    <p id="iconNote" class="hint" role="status"></p>
+    <button id="iconYes" class="primary" type="button">Ja, speichern</button>
+    <button id="hostIconDone" type="button">Nein</button>
   </section>
   <div id="hostCloseRow" class="btns stick"><button id="closePairHost" type="button">Ohne Tablet weiter</button></div>
 </dialog>
+
+<dialog id="tabIcon"><button id="tabIconX" class="x" type="button" aria-label="Schließen">✕</button></dialog>
 
 <dialog id="pairDisplay">
   <button id="dispX" class="x" type="button" aria-label="Einrichtung schließen">✕</button>
@@ -13482,7 +13485,7 @@ return module.exports;})();
   const missing = () => { const now = displays().map((d) => d.name); return [...wiz.known].filter((n) => !now.includes(n)); }; // in dieser Einrichtung verbunden, inzwischen weg
   const STEP_NO = { 1: 1, read: 1, 2: 2, sound: 3, ask: 4, icon: 5 };
   let soundDue = true; // seit der letzten Tonprüfung neu gestartet oder ein Tablet dazugekommen
-  const iconDue = () => OS !== 'Desktop' && !isStandalone() && LS.get('iconAsked', '') !== '1';
+  const iconDue = () => OS !== 'Desktop' && !isStandalone() && LS.get('iconSaved', '') !== '1';
   const wiz = { step: 1, text1: false, text2: false, known: new Set(), label: '', testing: 0 };
   const hostStatus = (t) => setLive('pairHost', t ? 'err' : '', t);
   const hostTotal = () => (iconDue() || wiz.step === 'icon' ? 5 : 4);
@@ -13503,7 +13506,7 @@ return module.exports;})();
     $('hostCloseRow').hidden = no > 2; $('closePairHost').textContent = step === 'other' ? 'Schließen' : ds.length ? 'Kein weiteres Tablet verbinden' : 'Ohne Tablet weiter';
     $('hostUpdate').hidden = !newVersion || no > 2 || ds.length > 0; // nie während Tablets verbunden sind: Neuladen trennt sie
     renderStep();
-    if (step === 'icon') { $('hostIconText').textContent = iconSteps(); $('hostIconCheck').textContent = iconCheck; setLive('pairHost', 'ok', 'Alles eingerichtet, die Uhr ist bereit.'); }
+    if (step === 'icon') { $('pairHost').insertBefore($('hostIconStep'), $('hostCloseRow')); iconAsk(); setLive('pairHost', 'you', 'Die Uhr ist bereit. Nur noch eine Frage.'); }
     $('hostIsTablet').hidden = ds.length > 0; $('hostIsTablet').className = TABLET ? 'primary' : 'linkbtn';
     if (step === 1) {
       $('hostText1').hidden = !wiz.text1; $('hostToText1').textContent = wiz.text1 ? 'Mit Kamera scannen' : 'Ohne Kamera: Text-Code einfügen';
@@ -13524,6 +13527,41 @@ return module.exports;})();
   function hostGoOn() { // Verbinden beendet: Ton prüfen, falls seitdem etwas neu ist
     hostRun++; dropPending();
     if (wiz.step === 'other') $('pairHost').close(); else if (soundDue) hostShow('sound'); else hostEnd();
+  }
+  // ---- Letzte Frage, auf Handy und Tablet: als Symbol speichern? Android legt es nach „Ja“ selbst an, auf iPhone und iPad lässt das nur der Nutzer selbst zu ----
+  let installEvt = null; // Chrome und verwandte Browser auf Android: Erlaubnis, das Anlegen einmal anzubieten
+  addEventListener('beforeinstallprompt', (e) => { if (OS !== 'Android') return; e.preventDefault(); installEvt = e; });
+  addEventListener('appinstalled', () => { installEvt = null; LS.set('iconSaved', '1'); });
+  const thisDev = () => (TABLET ? 'Tablet' : 'Handy');
+  function iconAsk(note) {
+    $('iconTitle').textContent = 'Shotclock auf dem Home-Bildschirm speichern?'; $('hostIconCheck').textContent = `So sieht das Symbol auf diesem ${thisDev()} aus.`;
+    $('iconSteps').hidden = true; $('iconYes').hidden = false; $('hostIconDone').textContent = 'Nein, zur Uhr'; $('hostIconDone').className = '';
+    $('iconNote').textContent = note || 'Freiwillig, wird nur einmal gefragt.';
+  }
+  function iconGuide() {
+    LS.set('iconSaved', '1'); // beim Speichern verlässt man die Seite; danach nicht noch einmal fragen
+    const ios = OS === 'iOS';
+    $('iconTitle').textContent = 'So speicherst du das Symbol'; $('hostIconCheck').textContent = 'Zeigt die Vorschau einen Buchstaben: abbrechen, Seite neu laden, noch einmal versuchen.';
+    $('iconSteps').replaceChildren(...(ios ? ['„Teilen“ tippen. Nicht zu sehen? Zuerst „•••“ neben der Adresse.', '„Zum Home-Bildschirm“ wählen (weiter unten oder unter „Mehr“).', '„Hinzufügen“ tippen.', 'Sofort hierher zurückkehren, sonst kann die Verbindung abreißen.']
+      : ['Browser-Menü ⋮ öffnen.', '„Zum Startbildschirm hinzufügen“ oder „App installieren“ wählen.', 'Bestätigen.']).map((t) => { const li = document.createElement('li'); li.textContent = t; return li; }));
+    $('iconNote').textContent = 'Ab dem nächsten Mal über das Symbol starten und dann wie gewohnt verbinden.';
+    $('iconSteps').hidden = false; $('iconYes').hidden = true; $('hostIconDone').textContent = 'Fertig, zur Uhr'; $('hostIconDone').className = 'primary';
+  }
+  async function iconYes() {
+    const e = installEvt; installEvt = null; // jede Erlaubnis gilt nur für einen Versuch
+    if (!e) { iconGuide(); return; }
+    $('iconYes').disabled = true; let res = '';
+    try { await e.prompt(); res = (await e.userChoice).outcome; } catch { /* Browser lehnt ab: Anleitung */ }
+    $('iconYes').disabled = false;
+    if (res === 'accepted') { toast('Das Symbol wird angelegt.'); iconEnd(); } else if (res === 'dismissed') iconAsk('Nicht gespeichert. „Ja“ zeigt, wie es von Hand geht.'); else iconGuide();
+  }
+  function iconEnd() { LS.set('iconSaved', '1'); const d = $('hostIconStep').closest('dialog'); if (d.open) d.close(); }
+  let tabAsk = false;
+  function tabIconCheck(fresh, no, sound) { // Tablet: fragt, sobald das Handy fertig ist und der eigene Ton geprüft ist
+    if (fresh && no >= 3 && no < 5) tabAsk = true;
+    const d = $('tabIcon'); if (!fresh || (no > 0 && no < 5)) { if (d.open) { d.close(); tabAsk = true; } return; } // Spiel, getrennt oder weiteres Tablet: Frage weicht und kommt später wieder
+    if (!tabAsk || !sound || d.open || !iconDue() || document.querySelector('dialog[open]')) return;
+    tabAsk = false; d.append($('hostIconStep')); $('hostIconStep').hidden = false; iconAsk(); d.showModal();
   }
   function hostEnd() { if (iconDue()) hostShow('icon'); else $('pairHost').close(); }
   function renderStep() { // laufend nachgeführt, auch wenn ein Tablet währenddessen wegfällt
@@ -13563,7 +13601,7 @@ return module.exports;})();
   }
 
   // ---- Neue Version: normalerweise lädt der Service Worker sie beim Öffnen; bei langsamem Netz oder lange offener App fehlt sie noch ----
-  const APP_V = 'shotclock-v10'; // muss zu V in sw.js passen (wird getestet)
+  const APP_V = 'shotclock-v11'; // muss zu V in sw.js passen (wird getestet)
   let newVersion = false;
   async function checkVersion() {
     if (SERVER_MODE || newVersion || !/^https?:$/.test(location.protocol)) return;
@@ -13612,6 +13650,7 @@ return module.exports;})();
   function renderTab() { // Hauptansicht des Tablets: zeigt mit, wo die Einrichtung am Handy gerade steht
     const fresh = role === 'display' && connected && S && S.status === 'idle' && S.cycle === 0, no = fresh ? S.setup : 0; // cycle > 0: Spiel hat begonnen, die Uhr bleibt sichtbar
     document.body.classList.toggle('big', !!fresh); // Ton-Hinweise groß in der Mitte
+    if (role === 'display') tabIconCheck(fresh, no, !cfg.alarmLocal || (audioOn() && volumeChecked));
     $('tabSetup').hidden = !no; document.body.classList.toggle('setup', !!no); if (!no) return;
     const me = (devices.find((x) => x.id === deviceId) || {}).name || 'Anzeige', a = !cfg.alarmLocal ? 'mute' : !audioOn() ? 'off' : volumeChecked ? 'ok' : 'on', sound = a === 'ok' || a === 'mute';
     const [kind, text] = no === 5 ? ['ok', 'Dieses Tablet ist fertig eingerichtet.'] : a === 'off' ? ['you', `Verbunden als ${me}. Auf „Ton ist aus“ tippen.`] : a === 'on' ? ['you', `Verbunden als ${me}. Laut stellen und auf den gelben Knopf tippen.`]
@@ -13724,7 +13763,7 @@ return module.exports;})();
   $('dispIsPhone').onclick = () => { $('pairDisplay').close(); chooseRole('control'); };
   $('hostNext').onclick = hostEnd;
   $('hostFinish').onclick = soundFinish;
-  $('hostIconDone').onclick = () => { LS.set('iconAsked', '1'); $('pairHost').close(); };
+  $('hostIconDone').onclick = iconEnd; $('iconYes').onclick = iconYes; $('tabIconX').onclick = () => $('tabIcon').close();
   for (const id of ['hostUpdate', 'dispUpdate']) $(id).onclick = () => loadUpdate($(id));
   $('hostTakeOver').onclick = () => { const code = pendingCode; startHost(); openPairHost(code); };
   $('rePairBtn').onclick = () => openPairDisplay();

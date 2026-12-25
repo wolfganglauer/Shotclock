@@ -159,6 +159,7 @@ const errors = [];
   await h4.fill('#offerInput', await t4.inputValue('#offerText')); await h4.click('#applyOffer'); await wait(h4, '#hostQr');
   await t4.fill('#answerInput', await h4.inputValue('#answerText')); await t4.click('#applyAnswer');
   check(await wait(h4, '#hostSound') && await ready(t4), 'Verbindung nur per Text'); await toClock(h4);
+  if (await wait(t4, '#tabIcon', 1500)) await t4.click('#tabIconX'); check(!(await seen(t4, '#tabIcon')), 'Tablet: Symbol-Frage mit ✕ schließen');
   await t4.click('#settingsBtn'); await t4.fill('#nameInput', 'Korb links'); await t4.click('#closeSettings');
   await t4.reload(); await t4.waitForFunction(() => document.getElementById('offerText').value);
   await h4.click('#pairBtn'); await h4.fill('#offerInput', await t4.inputValue('#offerText')); await h4.click('#applyOffer'); await wait(h4, '#hostQr');
