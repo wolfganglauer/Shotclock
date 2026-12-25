@@ -65,6 +65,21 @@ const check = (ok, name) => { if (ok) passed++; else failed++; console.log((ok ?
     check(await q.evaluate(() => { const e = document.getElementById('pairHost'); return e.scrollHeight <= e.clientHeight + 1; }), n + ': passt ohne Scrollen'); if (shots) await q.screenshot({ path: path.join(shots, `symbol-${n}.png`) });
     await q.click('#hostIconDone'); check(!(await q.locator('#pairHost').isVisible()), n + ': Knopf „Zur Uhr“');
   }
+  // Frage „speichern?“: Ja auf dem iPhone, Ja/Abbruch auf Android mit nachgebildeter Chrome-Abfrage
+  const HANDY = { width: 390, height: 844 }, ask = async (ua, size = HANDY) => { const q = await open(size, ua); await q.click('#roleControl'); await q.click('#closePairHost'); await q.click('#hostFinish'); await q.locator('#iconYes').waitFor(); return q; };
+  const fits = (q) => q.evaluate(() => { const e = document.getElementById('pairHost'); return e.scrollHeight <= e.clientHeight + 1; }), again = async (q) => { await q.click('#pairBtn'); await q.click('#closePairHost'); const v = await q.locator('#hostIconStep').isVisible(); if (v) await q.click('#hostIconDone'); return v; };
+  const i = await ask(IPHONE); if (shots) await i.screenshot({ path: path.join(shots, 'frage-iphone.png') });
+  await i.click('#iconYes'); check(await i.locator('#iconSteps li').count() === 4 && /Teilen/.test(await i.textContent('#iconSteps')) && /zurückkehren/.test(await i.textContent('#iconSteps')) && !(await i.locator('#iconYes').isVisible()), 'iPhone, Ja: Schritte für Safari'); check(await fits(i), 'iPhone: Schritte ohne Scrollen');
+  check(await i.evaluate(() => { const box = document.getElementById('hostIconStep').getBoundingClientRect(); let y = 0; return [...document.querySelectorAll('#iconSteps li')].every((e) => { const r = e.getBoundingClientRect(), ok = r.top >= y - 1 && r.left >= box.left && r.right <= box.right + 1 && r.width > box.width * .8 && getComputedStyle(e).color === 'rgb(245, 245, 245)'; y = r.bottom; return ok; }); }), 'iPhone: Schritte stehen lesbar untereinander');
+  if (shots) await i.screenshot({ path: path.join(shots, 'frage-iphone-ja.png') });
+  await i.click('#hostIconDone'); check(!(await i.locator('#pairHost').isVisible()) && !(await again(i)), 'iPhone: danach zur Uhr, keine zweite Frage');
+  const offerInstall = (q, outcome) => q.evaluate((o) => { const e = new Event('beforeinstallprompt', { cancelable: true }); e.prompt = async () => { window.__asked = (window.__asked || 0) + 1; }; e.userChoice = Promise.resolve({ outcome: o }); window.dispatchEvent(e); return e.defaultPrevented; }, outcome);
+  const a = await ask(ANDROID); check(await offerInstall(a, 'dismissed'), 'Android: Chrome-Abfrage wird für die Frage aufgehoben');
+  await a.click('#iconYes'); await a.waitForFunction(() => /Nicht gespeichert/.test(document.getElementById('iconNote').textContent)); check(await a.evaluate(() => window.__asked) === 1 && await a.locator('#iconYes').isEnabled(), 'Android, abgebrochen: Frage bleibt stehen');
+  await offerInstall(a, 'accepted'); await a.click('#iconYes'); await a.waitForFunction(() => !document.getElementById('pairHost').open); check(await a.evaluate(() => window.__asked) === 2 && !(await again(a)), 'Android, Ja: Symbol wird angelegt, keine zweite Frage');
+  const f = await ask(ANDROID); await f.click('#iconYes'); check(/Startbildschirm/.test(await f.textContent('#iconSteps')), 'Android ohne Abfrage: Schritte von Hand');
+  const n = await ask(ANDROID); await n.click('#hostX'); check(await again(n), 'Mit ✕ geschlossen: Frage kommt beim nächsten Mal wieder'); check(!(await again(n)), 'Knopf Nein: keine weitere Frage');
+  const small = await ask(IPHONE, { width: 375, height: 667 }); check(await fits(small), 'Kleines iPhone: Frage ohne Scrollen'); await small.click('#iconYes'); check(await small.locator('#hostIconDone').isVisible(), 'Kleines iPhone: Schritte');
   const s = await open({ width: 390, height: 844 }, IPHONE, () => Object.defineProperty(navigator, 'standalone', { value: true }));
   check(!(await s.locator('#installPrev').isVisible()), 'Vom Symbol gestartet: keine Vorschau mehr');
   check(!errors.length, 'Keine Skriptfehler ' + errors.join(' | '));

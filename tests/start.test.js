@@ -63,10 +63,11 @@ const check = (ok, name) => { if (ok) passed++; else failed++; console.log((ok ?
     check(await seen(t2, '#volHint'), 'Tablet 2 fragt noch nach der Lautstärke'); await h.click('#hostFinish');
     check(await until(t2, () => document.getElementById('volHint').hidden), 'Bestätigung am Handy gilt auch am Tablet, keine doppelte Frage');
     check(await text(h, '#hostAskTitle') === '3. Anzeige hinzufügen?', 'Danach Frage nach der 3. Anzeige'); await h.click('#hostNext');
-    check(await step(h) === 'Schritt 5 von 5' && /Home-Bildschirm/.test(await text(h, '#hostIconText')), 'Schritt 5: App-Symbol mit Anleitung'); await shot(h, 'start-5');
+    check(await step(h) === 'Schritt 5 von 5' && await text(h, '#iconTitle') === 'Shotclock auf dem Home-Bildschirm speichern?', 'Schritt 5: Frage nach dem App-Symbol'); check(await fits(h), 'Symbol-Frage ohne Scrollen'); await shot(h, 'start-5');
     await h.click('#hostIconDone'); check(!(await seen(h, '#pairHost')) && await h.locator('#startBtn').isEnabled(), 'Knopf: Zur Uhr');
     await h.click('#pairBtn'); check(await step(h) === 'Schritt 1 von 4 · 3. Anzeige', 'App-Symbol wird nur einmal gefragt'); await h.click('#closePairHost');
     check(!(await seen(h, '#pairHost')), 'Ohne neues Tablet keine erneute Tonprüfung');
+    for (const t of [t1, t2]) { check(await until(t, () => document.getElementById('tabIcon').open), 'Tablet stellt dieselbe Frage'); await shot(t, 'frage-tablet'); check(await t.evaluate(() => getComputedStyle(document.getElementById('tabIcon'), '::backdrop').backgroundColor) === 'rgb(0, 0, 0)', 'Tablet: Hintergrund der Frage ist schwarz'); await t.click('#hostIconDone'); check(!(await seen(t, '#tabIcon')), 'Tablet, Knopf Nein: zur Uhr'); }
     await t1.click('#settingsBtn'); await t1.uncheck('#alarmLocal'); check(await until(h, () => shotclock.devices().some((d) => d.audio === 'mute')), 'Abgeschalteter Alarm wird ans Handy gemeldet');
     await h.reload(); check(await h.waitForSelector('#hostStep1', { state: 'visible', timeout: 4000 }).then(() => true, () => false), 'Handy-Neustart: geführter Start beginnt von selbst');
     await h.click('#closePairHost'); check(await step(h) === 'Schritt 3 von 4' && await text(h, '#hostFinish') === 'Ist laut, zur Uhr' && !(await h.locator('#hostSoundList li').count()), 'Allein genutzt: Tonprüfung nur für dieses Gerät');

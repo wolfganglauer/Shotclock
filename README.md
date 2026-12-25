@@ -13,7 +13,7 @@ Voraussetzung: Alle Geräte sind im selben WLAN. Beim ersten Öffnen braucht jed
 5. **„2. Anzeige hinzufügen?“** Bei Ja beginnt derselbe Ablauf für das nächste Tablet, bei Nein geht es zur Uhr.
 6. **Falsche Rolle:** Zeigt das Tablet keinen QR-Code, dort „Dieses Gerät ist das Tablet: QR-Code zeigen“ tippen. In den Optionen geht es auch über „Rolle wechseln“.
 
-**App-Symbol (freiwillig):** Die Anleitung dazu erscheint nur beim ersten Mal. Das Symbol ist immer die gelbe 24 im gelben Kreis. Zeigt die Vorschau einen Buchstaben, konnte das Gerät das Bild nicht laden: abbrechen, Seite neu laden, noch einmal versuchen. Ein schon angelegtes falsches Symbol löschen und neu anlegen, danach die Geräte neu verbinden.
+**App-Symbol (freiwillig):** Am Ende fragen Handy und Tablet je einmal „Shotclock auf dem Home-Bildschirm speichern?“. Auf Android legt Chrome das Symbol nach „Ja“ und einer Bestätigung selbst an. Auf iPhone und iPad erlaubt Apple das keiner Webseite, dort zeigt „Ja“ die Schritte. Danach sofort zur Shotclock zurückkehren, sonst kann die Verbindung abreißen. Das Symbol ist immer die gelbe 24 im gelben Kreis. Zeigt die Vorschau einen Buchstaben, konnte das Gerät das Bild nicht laden: abbrechen, Seite neu laden, noch einmal versuchen. Ein schon angelegtes falsches Symbol löschen und neu anlegen, danach die Geräte neu verbinden.
 
 Fehlt auf einem Gerät die neueste Version, steht beim Verbinden oben „Neue Version laden“. Beide Geräte brauchen dieselbe Version. Bei jeder Änderung `V` in `sw.js` und `APP_V` in `index.html` gemeinsam erhöhen.
 
