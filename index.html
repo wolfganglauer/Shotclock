@@ -146,6 +146,7 @@ body.big #soundHint span,body.big #volHint span{font-size:1.7em;line-height:1}bo
   <button id="roleDisplay" class="role" type="button">Uhr anzeigen<small>Tablet am Spielfeld</small></button>
   <button id="roleControl" class="role" type="button">Uhr steuern<small>Handy mit START und STOPP</small></button>
   <p id="setupError" role="alert"></p>
+  <p id="licenseInfo" class="hint" hidden></p>
   <p id="installHint"></p>
   <p id="installPrev" class="iconPrev"><img src="icons/icon-192.png" alt="App-Symbol: gelbe 24 im gelben Kreis" width="64" height="64"><span id="installCheck"></span></p>
   <div class="donate" hidden><p>Shotclock ist kostenlos. Wenn sie dir hilft, kannst du die Entwicklung freiwillig unterstützen.</p><a target="_blank" rel="noopener noreferrer">Mit PayPal unterstützen</a><p class="hint">Öffnet PayPal im Browser. Alle Funktionen bleiben auch ohne Zahlung frei. Keine Spendenquittung.</p></div>
@@ -191,6 +192,7 @@ body.big #soundHint span,body.big #volHint span{font-size:1.7em;line-height:1}bo
   <div class="btns"><button id="testAlarm" type="button">Alarm testen (1 s)</button></div>
   <label for="nameInput">Zusatzname dieses Geräts, z. B. „Korb links“ (freiwillig, gilt ab der nächsten Verbindung)</label>
   <input id="nameInput" type="text" maxlength="12" autocomplete="off">
+  <div id="licenseRow" hidden><label>Vereinscode</label><p id="licenseText" style="margin:.3em 0"></p><div class="btns"><button id="licenseBtn" type="button">Vereinscode eingeben oder ändern</button></div></div>
   <label>Verbundene Geräte</label>
   <ul id="deviceList"></ul>
   <p style="color:var(--mut);font-size:.85rem">Bluetooth-Lautsprecher: im Betriebssystem mit einem Gerät koppeln (Einstellungen → Bluetooth) und dort „Alarm auf diesem Gerät“ aktiv lassen.</p>
@@ -201,7 +203,7 @@ body.big #soundHint span,body.big #volHint span{font-size:1.7em;line-height:1}bo
 <dialog id="privacyDlg">
   <h2>🔒 Datenschutz</h2>
   <h3>Gespeichert auf diesem Gerät (nur im Browserspeicher)</h3>
-  <p>Gerätename, zufällige Geräte-ID, gewählte Rolle, Alarm- und Lautstärke-Einstellung. Nichts davon geht an Server oder Cloud-Dienste. Name, Geräte-ID, Rolle und Systemname (iOS/Android) erhalten nur deine eigenen, gekoppelten Geräte.</p>
+  <p>Gerätename, zufällige Geräte-ID, gewählte Rolle, Alarm- und Lautstärke-Einstellung und, falls eingegeben, dein Vereinscode. Er wird nur auf diesem Gerät geprüft. Nichts davon geht an Server oder Cloud-Dienste. Name, Geräte-ID, Rolle und Systemname (iOS/Android) erhalten nur deine eigenen, gekoppelten Geräte.</p>
   <h3>Kamera</h3>
   <p>Nur zum Scannen der Kopplungs-QR-Codes, nur nach deiner Erlaubnis. Die Bilder werden im Arbeitsspeicher ausgewertet, nicht gespeichert, nicht gesendet; nach dem Scan wird die Kamera abgeschaltet. Ohne Kamera geht die Kopplung per Text.</p>
   <h3>Nicht verwendet</h3>
@@ -213,9 +215,19 @@ body.big #soundHint span,body.big #volHint span{font-size:1.7em;line-height:1}bo
   <div id="donatePrivacy" hidden><h3>Unterstützung über PayPal</h3>
   <p>Erst wenn du auf „Mit PayPal unterstützen“ tippst, öffnet sich die Seite von PayPal. Dort gelten die Datenschutzhinweise von PayPal. Vorher wird nichts von PayPal geladen, und die App erfährt nicht, ob du gezahlt hast.</p></div>
   <h3>Löschen</h3>
-  <p>„Gespeicherte Daten löschen“ entfernt alle Einstellungen dieser App auf diesem Gerät.</p>
+  <p>„Gespeicherte Daten löschen“ entfernt alle Einstellungen dieser App auf diesem Gerät, auch den Vereinscode.</p>
   <div class="btns"><button id="wipeBtn" type="button">Gespeicherte Daten löschen</button></div>
   <div class="btns stick"><button id="closePrivacy" class="primary" type="button">Schließen</button></div>
+</dialog>
+
+<dialog id="licenseDlg">
+  <button id="licenseX" class="x" type="button" aria-label="Schließen">✕</button>
+  <h2>Vereinscode eingeben</h2>
+  <p>Zum Steuern der Uhr braucht dieses Gerät einmal einen Vereinscode. Er ist kostenlos, du bekommst ihn von deinem Verein. Tablets, die nur anzeigen, brauchen keinen.</p>
+  <textarea id="licenseInput" rows="4" placeholder="Vereinscode oder Link hier einfügen" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Vereinscode"></textarea>
+  <p id="licenseStatus" role="status"></p>
+  <div class="btns"><button id="licenseApply" class="primary" type="button">Freischalten</button></div>
+  <div class="btns stick"><button id="licenseClose" type="button">Schließen</button></div>
 </dialog>
 
 <dialog id="pairHost">
@@ -227,6 +239,7 @@ body.big #soundHint span,body.big #volHint span{font-size:1.7em;line-height:1}bo
   </div>
   <button id="hostUpdate" class="primary upd" type="button" hidden>⬇︎ Neue Version laden</button>
   <p id="hostList" class="hint" hidden></p>
+  <p id="hostCode" class="hint" hidden></p>
   <p id="hostDonate" class="hint" hidden>Kostenlose App, freiwillige Spende willkommen. Der Link steht später unten auf der Uhr.</p>
   <section id="hostOther" class="pstep" hidden>
     <h2 class="who">Auf diesem Handy läuft schon eine Uhr</h2>
@@ -13459,6 +13472,61 @@ return module.exports;})();
     };
   }
 
+  // ---- Vereinscode: mit ECDSA P-256 signiert, wird ohne Internet auf dem Gerät geprüft ----
+  // Leerer publicKey = kein Code nötig, die App ist für alle offen. Schlüssel und Codes entstehen mit tools/vereinscodes.html.
+  const ACCESS = {
+    publicKey: 'BP9evUQuxR6DNwuuEzZxlqnXGsBLuZ6h9o7XoI6JtBGg7dsaHGbfeGsVHuGO1jCby_RfS3zw8ESBw77OXSYw1qw', // öffentlicher Schlüssel (darf jeder sehen); der private Schlüssel gehört nie in dieses Repository
+    revoked: [],   // Kennungen gesperrter Codes; wirkt auf einem Gerät erst, wenn es dieses Update geladen hat
+  };
+  const codeNeeded = () => !!ACCESS.publicKey && !SERVER_MODE;
+  let license = null, afterLicense = null;
+  const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const today = () => isoDay(new Date());
+  const deDate = (iso) => iso.split('-').reverse().join('.');
+  async function checkLicense(text) { // gibt {id, name, until, code} zurück oder wirft mit verständlicher Meldung
+    const m = /SCZ1\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)/.exec(String(text).replace(/\s+/g, ''));
+    if (!m) throw new Error('Das ist kein Vereinscode. Er beginnt mit „SCZ1.“');
+    let ok = false, d = null;
+    try {
+      const key = await crypto.subtle.importKey('raw', unb64u(ACCESS.publicKey), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+      ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, unb64u(m[2]), new TextEncoder().encode('SCZ1.' + m[1]));
+      if (ok) d = JSON.parse(new TextDecoder().decode(unb64u(m[1])));
+    } catch { ok = false; }
+    if (!ok || !d || !d.id || !/^\d{4}-\d\d-\d\d$/.test(d.until)) throw new Error('Der Vereinscode ist ungültig oder unvollständig. Bitte ganz kopieren.');
+    if (ACCESS.revoked.includes(d.id)) throw new Error('Dieser Vereinscode wurde gesperrt.');
+    if (d.until < today()) throw new Error(expiredText(d.until));
+    return { id: d.id, name: String(d.name || ''), until: d.until, code: m[0] };
+  }
+  const expiredText = (until) => `Der Vereinscode ist am ${deDate(until)} abgelaufen. Bitte im Verein nach dem neuen fragen.`;
+  function renderLicense() {
+    $('licenseRow').hidden = $('licenseInfo').hidden = !codeNeeded();
+    $('licenseText').textContent = $('licenseInfo').textContent = license ? `Freigeschaltet für ${license.name}, gültig bis ${deDate(license.until)}` : 'Zum Steuern wird ein Vereinscode gebraucht.';
+    const soon = new Date(); soon.setDate(soon.getDate() + 30); // früh genug warnen, damit der Code nicht erst am Spieltag auffällt
+    $('hostCode').hidden = !codeNeeded() || !license || license.until > isoDay(soon);
+    if (license) $('hostCode').textContent = `Der Vereinscode gilt nur noch bis ${deDate(license.until)}. Bitte rechtzeitig nach dem neuen fragen.`;
+  }
+  function openLicense(msg, next) {
+    afterLicense = next || null; $('licenseInput').value = ''; $('licenseStatus').textContent = msg || '';
+    if (!$('licenseDlg').open) $('licenseDlg').showModal();
+  }
+  async function applyLicense(text) {
+    try { license = await checkLicense(text); } catch (e) { $('licenseStatus').textContent = e.message; return; }
+    LS.set('license', license.code); renderLicense();
+    const next = afterLicense; afterLicense = null; $('licenseDlg').close();
+    if (next) next(); else toast('Freigeschaltet.');
+  }
+  // Nur der Start einer neuen Uhr wird geprüft. Eine laufende Uhr wird nie unterbrochen, auch wenn der Code um Mitternacht abläuft.
+  let licenseMsg = '';
+  function gate(next) {
+    if (!codeNeeded() || (license && license.until >= today())) { next(); return; }
+    openLicense(license ? expiredText(license.until) : licenseMsg, next);
+  }
+  async function loadLicense() { // gespeicherten Code beim App-Start prüfen
+    const saved = LS.get('license', '');
+    if (saved) { try { license = await checkLicense(saved); } catch (e) { licenseMsg = e.message; } }
+    renderLicense();
+  }
+
   // ---- Setup-Bildschirm ----
   function showSetup(err) {
     stopAll(); LS.del('autostart');
@@ -13469,9 +13537,10 @@ return module.exports;})();
   const iconCheck = 'So muss das Symbol aussehen. Zeigt die Vorschau einen Buchstaben: abbrechen, Seite neu laden, noch einmal versuchen.';
   const installHintText = () => (isStandalone() ? '' : 'Freiwillig, App-Symbol anlegen: ' + iconSteps());
   function chooseRole(r) { // ein Tipp genügt: Rolle wählen startet sofort
-    role = r; LS.set('roleChosen', '1'); unlockAudio(); // Nutzergeste -> Audio freischalten
+    unlockAudio(); // Nutzergeste -> Audio freischalten
+    if (r === 'control' && !SERVER_MODE) { gate(() => { role = r; LS.set('roleChosen', '1'); startHost(); openPairHost(); }); return; }
+    role = r; LS.set('roleChosen', '1');
     if (SERVER_MODE) startWs();
-    else if (r === 'control') { startHost(); openPairHost(); }
     else startDisplay();
   }
   function startDisplay() {
@@ -13540,11 +13609,12 @@ return module.exports;})();
   }
   function iconGuide() {
     LS.set('iconSaved', '1'); // beim Speichern verlässt man die Seite; danach nicht noch einmal fragen
-    const ios = OS === 'iOS';
+    const ios = OS === 'iOS', again = ios && codeNeeded() && role === 'control' && license; // das iPhone-Symbol hat einen eigenen Speicher und kennt den Code noch nicht
+    if (again && navigator.clipboard) navigator.clipboard.writeText(license.code).catch(() => {});
     $('iconTitle').textContent = 'So speicherst du das Symbol'; $('hostIconCheck').textContent = 'Zeigt die Vorschau einen Buchstaben: abbrechen, Seite neu laden, noch einmal versuchen.';
     $('iconSteps').replaceChildren(...(ios ? ['„Teilen“ tippen. Nicht zu sehen? Zuerst „•••“ neben der Adresse.', '„Zum Home-Bildschirm“ wählen (weiter unten oder unter „Mehr“).', '„Hinzufügen“ tippen.', 'Sofort hierher zurückkehren, sonst kann die Verbindung abreißen.']
       : ['Browser-Menü ⋮ öffnen.', '„Zum Startbildschirm hinzufügen“ oder „App installieren“ wählen.', 'Bestätigen.']).map((t) => { const li = document.createElement('li'); li.textContent = t; return li; }));
-    $('iconNote').textContent = 'Ab dem nächsten Mal über das Symbol starten und dann wie gewohnt verbinden.';
+    $('iconNote').textContent = 'Ab dem nächsten Mal über das Symbol starten und dann wie gewohnt verbinden.' + (again ? ' Dort einmal den Vereinscode einfügen. Er ist schon kopiert, sonst nimm den Link vom Verein.' : '');
     $('iconSteps').hidden = false; $('iconYes').hidden = true; $('hostIconDone').textContent = 'Fertig, zur Uhr'; $('hostIconDone').className = 'primary';
   }
   async function iconYes() {
@@ -13601,7 +13671,7 @@ return module.exports;})();
   }
 
   // ---- Neue Version: normalerweise lädt der Service Worker sie beim Öffnen; bei langsamem Netz oder lange offener App fehlt sie noch ----
-  const APP_V = 'shotclock-v11'; // muss zu V in sw.js passen (wird getestet)
+  const APP_V = 'shotclock-v12'; // muss zu V in sw.js passen (wird getestet)
   let newVersion = false;
   async function checkVersion() {
     if (SERVER_MODE || newVersion || !/^https?:$/.test(location.protocol)) return;
@@ -13745,7 +13815,7 @@ return module.exports;})();
   $('nameInput').onchange = () => LS.set('name', $('nameInput').value.trim());
   $('settingsBtn').onclick = () => { render(); $('settings').showModal(); };
   $('soloBtn').onclick = () => send({ t: 'cmd', c: 'solo' });
-  const soloHere = () => { $('pairDisplay').close(); startHost(false); openSound(); }; // nur für jetzt: beim nächsten Start erscheint wieder der Code
+  const soloHere = () => gate(() => { $('pairDisplay').close(); startHost(false); openSound(); }); // nur für jetzt: beim nächsten Start erscheint wieder der Code
   $('soloHereBtn').onclick = soloHere; $('dispSolo').onclick = soloHere;
   $('closeSettings').onclick = () => $('settings').close();
   $('leaveBtn').onclick = () => { $('settings').close(); showSetup(); };
@@ -13765,7 +13835,11 @@ return module.exports;})();
   $('hostFinish').onclick = soundFinish;
   $('hostIconDone').onclick = iconEnd; $('iconYes').onclick = iconYes; $('tabIconX').onclick = () => $('tabIcon').close();
   for (const id of ['hostUpdate', 'dispUpdate']) $(id).onclick = () => loadUpdate($(id));
-  $('hostTakeOver').onclick = () => { const code = pendingCode; startHost(); openPairHost(code); };
+  $('hostTakeOver').onclick = () => gate(() => { const code = pendingCode; startHost(); openPairHost(code); });
+  $('licenseApply').onclick = () => applyLicense($('licenseInput').value);
+  $('licenseClose').onclick = $('licenseX').onclick = () => $('licenseDlg').close();
+  $('licenseDlg').addEventListener('close', () => { afterLicense = null; });
+  $('licenseBtn').onclick = () => openLicense();
   $('rePairBtn').onclick = () => openPairDisplay();
   $('copyOffer').onclick = () => copy($('offerText').value, $('copyOffer'), 'dispCode');
   $('applyAnswer').onclick = () => dispUseAnswer($('answerInput').value);
@@ -13815,18 +13889,25 @@ return module.exports;})();
     try { history.replaceState(null, '', location.pathname + location.search); } catch { /* egal */ }
     pendingCode = h.startsWith('#k=') ? h.slice(3) : undefined;
     if (!room && Date.now() - Number(LS.get('beat', '0')) < 120000) { role = 'control'; $('pairHost').showModal(); hostShow('other'); return true; } // sonst liefen zwei Uhren nebeneinander
-    if (!room) startHost(!TABLET); // ein Tablet wird durch einen gescannten Link nicht dauerhaft zur Steuerung
-    openPairHost(pendingCode); return true;
+    if (room) openPairHost(pendingCode); else gate(() => { startHost(!TABLET); openPairHost(pendingCode); }); // ein Tablet wird durch einen gescannten Link nicht dauerhaft zur Steuerung
+    return true;
   }
-  addEventListener('hashchange', openFromLink);
+  function openLicenseLink() { // Link „#z=SCZ1…“ vom Verein: Code übernehmen, ohne ihn abzutippen
+    const h = location.hash; if (!codeNeeded() || !h.startsWith('#z=')) return false;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch { /* egal */ }
+    openLicense('', afterLicense); $('licenseInput').value = h.slice(3); applyLicense(h.slice(3)); return true; // wartete schon ein Start auf den Code, geht er danach weiter
+  }
+  addEventListener('hashchange', () => { if (!openLicenseLink()) openFromLink(); });
   const savedRole = role, auto = LS.get('autostart', '') === '1';
   if (!SERVER_MODE && TABLET && role === 'control' && LS.get('roleChosen', '') !== '1') role = ''; // frühere Versionen speicherten „Steuerung“ schon bei „allein nutzen“: das Tablet zeigte dann nie seinen Code
   if (!role) role = TABLET ? 'display' : ''; // Tablet beim ersten Start: gleich der Code fürs Handy
-  if (!openFromLink()) {
+  function boot() {
+    if (openLicenseLink() || openFromLink()) return;
     if (SERVER_MODE) { if (auto && savedRole) startWs(); }
     else if (role === 'display' && (auto || OS !== 'Desktop')) startDisplay();
-    else if (role === 'control' && auto) { startHost(); openPairHost(); } // nach einem Neustart sind alle Tablets getrennt
+    else if (role === 'control' && auto) gate(() => { startHost(); openPairHost(); }); // nach einem Neustart sind alle Tablets getrennt
   }
+  if (codeNeeded()) loadLicense().then(boot); else boot();
 
   window.shotclock = {
     state: () => S, offset: () => offset, alarmLog, remaining: remainingMs, ready: () => ready, devices: () => devices, osName: OS,

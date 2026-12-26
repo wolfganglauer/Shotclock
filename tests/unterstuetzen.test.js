@@ -1,12 +1,13 @@
 // Test der PayPal-Bitte: ohne Link unsichtbar, mit Link an beiden Stellen, nichts wird vor dem Tipp geladen.
 // Start: node tests/unterstuetzen.test.js [Ordner für Bildschirmfotos]
 const { chromium } = require('playwright');
+const ohneCode = require('./ohne-code');
 const http = require('http'), fs = require('fs'), path = require('path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), shots = process.argv[2];
 let link = '';
 const server = http.createServer((q, s) => {
   if (new URL(q.url, 'http://x').pathname !== '/') { s.statusCode = 404; s.end(); return; }
-  s.setHeader('content-type', 'text/html'); s.end(html.replace(/DONATE_URL = '[^']*'/, `DONATE_URL = '${link}'`));
+  s.setHeader('content-type', 'text/html'); s.end(ohneCode(html).replace(/DONATE_URL = '[^']*'/, `DONATE_URL = '${link}'`));
 });
 let passed = 0, failed = 0; const errors = [];
 const check = (ok, name) => { if (ok) passed++; else failed++; console.log((ok ? 'ok   ' : 'FAIL ') + name); };

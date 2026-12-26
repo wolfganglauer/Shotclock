@@ -1,6 +1,7 @@
 // Ende-zu-Ende-Test des geführten Starts: Ton prüfen, App-Symbol, neue Version.
 // Start: node tests/start.test.js [Ordner für Bildschirmfotos]
 const { chromium } = require('playwright');
+const ohneCode = require('./ohne-code');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), shots = process.argv[2];
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
@@ -12,7 +13,7 @@ const server = http.createServer((q, s) => {
   fs.readFile(path.join(root, path.normalize(p)), (e, b) => {
     if (e) { s.statusCode = 404; return s.end(); }
     if (/index\.html$|sw\.js$/.test(p)) { b = b.toString().replaceAll(`'${cur}'`, `'${p.endsWith('sw.js') ? shown : serve === 'half' ? cur : shown}'`); }
-    s.setHeader('content-type', MIME[path.extname(p)] || 'text/plain'); s.end(b);
+    s.setHeader('content-type', MIME[path.extname(p)] || 'text/plain'); s.end(p.endsWith('index.html') ? ohneCode(b) : b);
   });
 });
 let passed = 0, failed = 0; const errors = [];

@@ -1,6 +1,7 @@
 // Test des App-Symbols: überall die gelbe 24 im gelben Kreis, auch bei langsamem oder fehlendem Netz.
 // Start: node tests/symbol.test.js [Ordner für Bildschirmfotos]
 const { chromium } = require('playwright');
+const ohneCode = require('./ohne-code');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), shots = process.argv[2];
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
@@ -10,7 +11,7 @@ const server = http.createServer((q, s) => {
   let p = new URL(q.url, 'http://x').pathname; if (p.endsWith('/')) p += 'index.html';
   fs.readFile(path.join(root, path.normalize(p)), (e, b) => setTimeout(() => {
     if (e) { s.statusCode = 404; return s.end(); }
-    s.setHeader('content-type', MIME[path.extname(p)] || 'text/plain'); s.end(b);
+    s.setHeader('content-type', MIME[path.extname(p)] || 'text/plain'); s.end(p.endsWith('index.html') ? ohneCode(b) : b);
   }, mode === 'slow' ? 6000 : 0));
 });
 let passed = 0, failed = 0; const errors = [];
