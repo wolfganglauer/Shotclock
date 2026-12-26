@@ -1,12 +1,13 @@
 // Prüft Rollenwahl, Auswege aus jedem Einrichtungsdialog, den schwarzen Hintergrund und dass der Tablet-Code immer erscheint.
 // Start: node tests/rolle.test.js [Ordner für Bildschirmfotos]
 const { chromium } = require('playwright');
+const ohneCode = require('./ohne-code');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), shots = process.argv[2];
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const server = http.createServer((q, s) => {
   let p = new URL(q.url, 'http://x').pathname; if (p.endsWith('/')) p += 'index.html';
-  fs.readFile(path.join(root, path.normalize(p)), (e, b) => { if (e) { s.statusCode = 404; s.end(); } else { s.setHeader('content-type', MIME[path.extname(p)] || 'text/plain'); s.end(b); } });
+  fs.readFile(path.join(root, path.normalize(p)), (e, b) => { if (e) { s.statusCode = 404; s.end(); } else { s.setHeader('content-type', MIME[path.extname(p)] || 'text/plain'); s.end(p.endsWith('index.html') ? ohneCode(b) : b); } });
 });
 let passed = 0, failed = 0; const errors = [];
 const check = (ok, name) => { if (ok) passed++; else failed++; console.log((ok ? 'ok   ' : 'FAIL ') + name); };

@@ -2,9 +2,10 @@
 // Start: node tests/lautstaerke.test.js [Ordner für Bildschirmfotos]
 // Gekoppelt wird per Text-Code. Gemessen wird, mit welcher Lautstärke jedes Gerät einen Ton startet.
 const { chromium } = require('playwright');
+const ohneCode = require('./ohne-code');
 const http = require('http'), fs = require('fs'), path = require('path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html')), shots = process.argv[2];
-const server = http.createServer((q, s) => { if (new URL(q.url, 'http://x').pathname !== '/') { s.statusCode = 404; s.end(); return; } s.setHeader('content-type', 'text/html'); s.end(html); });
+const server = http.createServer((q, s) => { if (new URL(q.url, 'http://x').pathname !== '/') { s.statusCode = 404; s.end(); return; } s.setHeader('content-type', 'text/html'); s.end(ohneCode(html)); });
 let passed = 0, failed = 0; const errors = [];
 const check = (ok, name) => { if (ok) passed++; else failed++; console.log((ok ? 'ok   ' : 'FAIL ') + name); };
 

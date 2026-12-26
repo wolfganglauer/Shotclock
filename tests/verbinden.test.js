@@ -2,12 +2,13 @@
 // Start: npm i --no-save playwright && npx playwright install chromium && node tests/verbinden.test.js [Ordner für Bildschirmfotos]
 // Die Kamera wird nachgebildet: Ein Bildschirmfoto des anderen Geräts läuft als Kamerabild ein und wird vom echten QR-Leser der App gelesen.
 const { chromium } = require('playwright');
+const ohneCode = require('./ohne-code');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), shots = process.argv[2];
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const server = http.createServer((q, s) => {
   let p = new URL(q.url, 'http://x').pathname; if (p.endsWith('/')) p += 'index.html';
-  fs.readFile(path.join(root, path.normalize(p)), (e, b) => { if (e) { s.statusCode = 404; s.end(); } else { s.setHeader('content-type', MIME[path.extname(p)] || 'text/plain'); s.end(b); } });
+  fs.readFile(path.join(root, path.normalize(p)), (e, b) => { if (e) { s.statusCode = 404; s.end(); } else { s.setHeader('content-type', MIME[path.extname(p)] || 'text/plain'); s.end(p.endsWith('index.html') ? ohneCode(b) : b); } });
 });
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 Version/18.5 Mobile/15E148 Safari/604.1';
 const ANDROID = 'Mozilla/5.0 (Linux; Android 14; TB328FU) AppleWebKit/537.36 Chrome/140.0 Safari/537.36';
